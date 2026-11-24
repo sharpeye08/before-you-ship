@@ -1,16 +1,19 @@
 ---
-import Reading from '../../layouts/Reading.astro';
+// Lesson list in the home page's style (sky, glass pill, backdrops).
+import Reading from '../../layouts/SpaceReading.astro';
 import Icon from '../../components/Icon.astro';
 import Search from '../../components/Search.astro';
 import { getSummaries, groupByLevel } from '../../lib/lessons';
 
 const lessons = await getSummaries();
 const levels = groupByLevel(lessons);
+// The home page's level colours (shades of the sky's green).
+const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
 ---
 
-<Reading title="All lessons" width="wide">
-  <header>
-    <h1 class="page-title">All lessons</h1>
+<Reading title="All lessons" width="wide" scene="index">
+  <header data-dim class="scrim">
+    <h1 class="text-[clamp(3rem,8vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em]">{lessons.length} lessons.</h1>
     <p class="page-intro max-w-[62ch]">
       {lessons.length} lessons in {levels.length} levels, easiest first. Each one takes about 10–15 minutes. Start at the top,
       <a href="/start" class="underline decoration-white/35 underline-offset-4 hover:decoration-white">take the placement test</a>, or jump to what you need.
@@ -35,10 +38,11 @@ const levels = groupByLevel(lessons);
 
   {
     levels.map((level) => (
-      <section class="mt-16 scroll-mt-24" id={`level-${level.n}`} data-level-section>
+      <section data-dim class="scrim mt-20 scroll-mt-28" id={`level-${level.n}`} data-level-section>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div>
-            <h2 class="text-[1.65rem] leading-tight font-medium tracking-[-0.02em]">
+            <h2 class="flex items-center gap-3 text-[1.65rem] leading-tight font-medium tracking-[-0.02em]">
+              <span class="size-3 flex-none rounded-full" style={`background:${LEVEL_HEX[level.n - 1]};box-shadow:0 0 16px ${LEVEL_HEX[level.n - 1]}`} />
               Level {level.n}: {level.name}
             </h2>
             <p class="mt-2 max-w-[60ch]">{level.blurb}</p>

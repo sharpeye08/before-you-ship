@@ -15,7 +15,7 @@ export default function LessonIndex({ levels, base = '/lessons' }: { levels: Ind
 
   return (
     <div>
-      <div role="tablist" aria-label="Levels" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label="Levels" className="flex flex-wrap gap-2 pb-2">
         {levels.map((l, i) => (
           <button
             key={l.n}

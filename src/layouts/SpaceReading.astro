@@ -1,8 +1,8 @@
 ---
-// PREVIEW ONLY (/preview/...): the Hashnode reading layout dressed like the home page.
+// The Hashnode reading layout dressed like the home page, used by the lesson list and lesson pages.
 // The dithered sky sits behind the page, the nav is the home page's floating glass pill (it still hides
 // while you scroll down), and text sits on soft black backdrops so it stays easy to read.
-// The live pages keep using src/layouts/Reading.astro.
+// The tool pages (checklist, glossary, ...) use the plainer src/layouts/Reading.astro.
 import '@fontsource-variable/dm-sans/opsz.css';
 import '../styles/space.css';
 import '../styles/reading.css';
@@ -20,6 +20,7 @@ interface Props {
 }
 const { title, description = SITE.description, width = 'read', reportTitle, scene = 'lesson' } = Astro.props;
 const pageTitle = `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
 const repoUrl = `https://github.com/${SITE.githubRepo}`;
 ---
 
@@ -30,10 +31,22 @@ const repoUrl = `https://github.com/${SITE.githubRepo}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#050506" />
-    <meta name="robots" content="noindex" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      SITE.cfBeaconToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: SITE.cfBeaconToken })}
+        />
+      )
+    }
   </head>
   <body class="reading-page space-reading">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-black">Skip to content</a>
@@ -43,7 +56,7 @@ const repoUrl = `https://github.com/${SITE.githubRepo}`;
     <header data-appbar class="pill-bar fixed inset-x-0 top-4 z-50 flex justify-center px-3">
       <div class="glass flex w-full max-w-[680px] items-center justify-between rounded-full p-1.5">
         <a href="/" class="flex h-9 items-center px-4 font-semibold tracking-tight">Before you ship</a>
-        <a href="/preview/lessons" class="flex h-9 items-center rounded-full px-4 text-sm hover:bg-white/8">All lessons</a>
+        <a href="/lessons" class="flex h-9 items-center rounded-full px-4 text-sm hover:bg-white/8">All lessons</a>
       </div>
     </header>
 
@@ -63,7 +76,7 @@ const repoUrl = `https://github.com/${SITE.githubRepo}`;
           </div>
           <div class="flex flex-col gap-2 text-sm">
             <p class="mb-1 font-semibold">Learn</p>
-            <a class="hover:underline" href="/preview/lessons">All lessons</a>
+            <a class="hover:underline" href="/lessons">All lessons</a>
             <a class="hover:underline" href="/start">Where should I start?</a>
             <a class="hover:underline" href="/review">Review mode</a>
           </div>
@@ -125,11 +138,6 @@ const repoUrl = `https://github.com/${SITE.githubRepo}`;
         { passive: true },
       );
       bar.addEventListener('focusin', () => bar.classList.remove('is-hidden'));
-
-      // Preview: keep links to lessons inside the preview.
-      document.querySelectorAll<HTMLAnchorElement>('main a[href^="/lessons"]').forEach((a) => {
-        a.href = a.getAttribute('href')!.replace(/^\/lessons/, '/preview/lessons');
-      });
     </script>
   </body>
 </html>

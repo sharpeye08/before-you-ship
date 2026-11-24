@@ -18,6 +18,11 @@
 }
 
 @layer base {
+  /* No sideways scrolling on any page, ever (phones included). */
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     background: var(--color-ground);
     color: var(--color-ink);
@@ -74,6 +79,14 @@
     background: rgb(0 0 0 / 0.6);
     box-shadow: 0 0 64px 40px rgb(0 0 0 / 0.6);
     pointer-events: none;
+  }
+  /* Phones: the backdrop must stay inside the screen. The hero title is as wide as the nav pill
+     (12 px from each edge), so the backdrop reaches at most 12 px past a text block. */
+  @media (max-width: 640px) {
+    .scrim::before {
+      inset: -20px -12px;
+      box-shadow: 0 0 40px 24px rgb(0 0 0 / 0.6);
+    }
   }
   .glass {
     background: rgb(0 0 0 / 0.72);

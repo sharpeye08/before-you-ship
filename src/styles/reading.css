@@ -38,6 +38,7 @@
   font-size: 1.125rem;
   line-height: 1.75;
   color: #ffffff;
+  overflow-wrap: break-word;
 }
 .prose-read > :first-child {
   margin-top: 0;
@@ -94,16 +95,21 @@
   color: #86dcae;
 }
 .prose-read :not(pre) > code {
+  overflow-wrap: anywhere;
   padding: 0.12em 0.38em;
   border-radius: 6px;
   background: rgb(255 255 255 / 0.09);
   font-family: var(--mono);
   font-size: 0.86em;
 }
+/* Code wraps instead of scrolling sideways (Shiki sets overflow-x inline, hence !important). */
 .prose-read pre {
   margin: 1.6em 0;
   padding: 18px 20px;
-  overflow-x: auto;
+  overflow-x: visible !important;
+  /* break-spaces (not pre-wrap): runs of spaces that line up comments wrap too, instead of hanging past the edge. */
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
   border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 14px;
   background: #101113 !important;
@@ -112,6 +118,7 @@
 }
 .prose-read pre code {
   font-family: var(--mono);
+  white-space: inherit;
 }
 .prose-read img {
   display: block;
@@ -144,10 +151,9 @@
   border-left-color: #86dcae;
 }
 
-/* Tables scroll sideways on small screens. */
+/* Tables fit the column: cell text wraps instead of the table scrolling sideways. */
 .prose-read .table-wrap {
   margin: 1.8em 0;
-  overflow-x: auto;
 }
 .prose-read table {
   width: 100%;
@@ -162,8 +168,25 @@
   text-align: left;
   vertical-align: top;
 }
+.prose-read th,
+.prose-read td {
+  overflow-wrap: anywhere;
+}
 .prose-read th {
   font-weight: 600;
+}
+@media (max-width: 640px) {
+  .prose-read table {
+    font-size: 0.875rem;
+  }
+  .prose-read th,
+  .prose-read td {
+    padding: 8px 6px;
+  }
+  .prose-read pre {
+    padding: 14px 14px;
+    font-size: 0.82rem;
+  }
 }
 
 /* "Going deeper" sections. */
@@ -213,4 +236,9 @@
   border: 1px solid rgb(255 255 255 / 0.12);
   border-radius: 16px;
   background: rgb(255 255 255 / 0.03);
+}
+
+/* Inline code anywhere on these pages (quiz questions too) wraps instead of widening the page. */
+.reading-page code {
+  overflow-wrap: anywhere;
 }
