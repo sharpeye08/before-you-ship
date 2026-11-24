@@ -282,7 +282,7 @@ The service holds the connections, so your functions stay short and simple.
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Two windows.** Open your app in a normal window and in a private window. Log in as a different user in each. Send a message in one window. How long does it take to appear in the other?
 2. **Find out what the AI built.** Open developer tools, then the **Network** tab. If the same request repeats every few seconds, it is polling. Count how many requests it makes per minute. If you see a connection under the **WS** filter, it is a WebSocket. Click it to see the messages.

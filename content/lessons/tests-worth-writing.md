@@ -70,7 +70,7 @@ quiz:
 > - **API route:** an address on your server that your app's pages talk to, like `/api/checkout`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
 > - **npm and package.json:** npm installs packages; `package.json` lists them and the commands your project can run. *([It works on my machine, but not on yours. Blame the packages](/lessons/packages-and-dependencies))*
 > - **Environments:** development, staging and production, each with its own database and keys. *([Why you should never test on your real users](/lessons/dev-staging-production))*
-> - **Reading JavaScript:** `const`, arrow functions (`=>`), `async` and `await`, and `${...}` inside backticks. *([The AI wrote 40 lines of code. Can you read them?](/lessons/reading-javascript))*
+> - **Reading JavaScript:** `const`, arrow functions (`=>`), `async` and `await`, and `${...}` inside backticks. *([The AI wrote your code. Can you read it?](/lessons/reading-javascript))*
 
 ## The fix that cost you a weekend
 
@@ -170,11 +170,13 @@ test("users can't read other people's invoices", async () => {
 
 In plain English:
 
-- **Line 1:** the import lines that are not shown. `request` comes from Supertest, and `app` is your server.
-- **Line 1, continued:** `loginAs` and `createInvoice` are small **helper** functions. You (or your AI) write them once for your tests. `loginAs` logs a test user in and returns the user's session cookie. `createInvoice` creates an invoice in the test database.
-- **Lines 3–4:** create an invoice that belongs to user A. Then log in as user B.
+- **Line 1:** a note that the import lines are not shown. `request` comes from Supertest, and `app` is your server. `loginAs` and `createInvoice` are small **helper** functions. You (or your AI) write them once for your tests.
+- **Line 2:** start a test named "users can't read other people's invoices". The steps of the test are in an arrow function. It is `async`, because the steps wait for the database and the server with `await`.
+- **Line 3:** create an invoice that belongs to user A, in the test database.
+- **Line 4:** log in as user B. `loginAs` gives back user B's session cookie.
 - **Line 5:** as user B, ask for user A's invoice. The address is in backticks, so `${invoice.id}` puts the invoice's ID into it, for example `/api/invoices/42`. `.set("Cookie", userB)` sends user B's session cookie with the request.
 - **Line 6:** the test expects "404 Not Found". If the ownership check ever disappears, this test fails.
+- **Line 7:** the end of the test.
 
 Integration tests need a database. So they must use a **test database**, never production. That is the rule from [Why you should never test on your real users](/lessons/dev-staging-production). Many test setups empty the test database before each run. Then every run starts in the same way.
 
@@ -198,11 +200,12 @@ test("a new user can sign up", async ({ page }) => {
 
 In plain English:
 
-- **Line 2:** `page` is a browser tab that Playwright controls.
+- **Line 1:** load the `test` and `expect` tools from Playwright.
+- **Line 2:** start a test named "a new user can sign up". Playwright gives the test an object, and `{ page }` takes its `page` property. `page` is a browser tab that Playwright controls.
 - **Line 3:** open the sign-up page of the app that runs on your laptop.
 - **Lines 4–5:** find the field labeled "Email" and type an address. Then type the password. `Date.now()` gives the current time as a number, and `${...}` puts it into the email. So every run signs up a new user. If not, the second run would fail with "email already taken".
 - **Line 6:** find the button called "Sign up" and click it.
-- **Line 7:** check that the word "Welcome" appears on the screen.
+- **Line 7:** check that the word "Welcome" appears on the screen. Line 8 ends the test.
 
 To set up Playwright, run `npm init playwright@latest`. It asks a few questions and adds Playwright to your project. To run the tests, type `npx playwright test`. By default, Playwright runs each test in three browsers:
 
@@ -288,12 +291,24 @@ They make the results look green, but they check nothing.
 
 You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
+Test one function first. In a class wall, a good choice is the function that checks a new message before it is posted. Does your app have no such check? Ask your AI: *"Add a function that checks a new message before it is posted. Block a message that is empty or longer than 200 characters."*
+
+**In an AI app builder (no terminal):**
+
+1. Ask its AI: *"Add one Vitest test file for the function that checks a new message. Test an empty message, a normal message and a message with 201 characters. Then run the tests and show me which pass and which fail."*
+2. Read each test. Check the expected values yourself. Not every app builder can run tests. If yours can't, the steps for a terminal below show how to run them on your laptop.
+3. **Break the function on purpose.** Ask: *"Change the limit in the message check from 200 to 2000 characters. Don't change the tests. Run the tests again."* At least one test must fail. If none fail, the tests don't check what you think.
+4. Go back to the version before the break, in your tool's version history. Run the tests again, and check that they all pass.
+
+**With a terminal (for example, in an AI code editor):**
+
 1. Open a terminal in your project's folder. Install Vitest: `npm install -D vitest`.
-2. Choose one function in your app that calculates something: a price, a total, a date. If you can't find one, ask your AI to show you one.
-3. Ask your AI: *"Write two or three Vitest unit tests for this function, including one unusual case."* Read each test. Check the expected values yourself.
-4. Run `npx vitest run`. All tests should pass.
-5. **Break the function on purpose.** For example, change a `+` to a `-`. Run the tests again. At least one test must fail. If none fail, the tests don't check what you think.
-6. Undo the break. Run the tests, and check that they are green again. Commit.
+2. Ask your AI: *"Write two or three Vitest unit tests for the function that checks a new message, including one unusual case."* Read each test. Check the expected values yourself.
+3. Run `npx vitest run`. All tests should pass.
+4. **Break the function on purpose.** For example, change the limit from 200 to 2000. Run the tests again. At least one test must fail.
+5. Undo the break. Run the tests, and check that they are green again. Commit.
+
+If your app calculates something, like a price or a total, test that function next.
 
 ---
 

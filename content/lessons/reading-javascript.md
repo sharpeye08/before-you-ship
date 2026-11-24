@@ -1,7 +1,7 @@
 ---
-title: "The AI wrote 40 lines of code. Can you read them?"
+title: "The AI wrote your code. Can you read it?"
 slug: reading-javascript
-order: 18
+order: 9
 level: 1
 levelName: Foundations
 concepts: [Variables, Strings, Arrays, Objects, Functions, "===", Arrow functions, async/await, Template literals, req and res]
@@ -62,20 +62,21 @@ quiz:
     explanation: "Only `return` stops a function. Without it, the code after the `if` still runs. It saves the empty message, and the second answer causes an error on the server."
 ---
 
-# The AI wrote 40 lines of code. Can you read them?
+# The AI wrote your code. Can you read it?
 
 > **Before you start**
 > This lesson uses words from earlier lessons.
 > - **Endpoint:** one address on your server that does one job, like `POST /api/messages`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
 > - **JSON:** a text format for data, like `{ "author": "Mia" }`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
 > - **Status code:** a number in the response that says how it went, like `200` (OK) or `404` (not found). *([Every website is a conversation. Here's how it goes](/lessons/http-requests-and-responses))*
-> - **Console:** the developer tools tab where you can type JavaScript. *([The error message is telling you what's wrong. Read it first](/lessons/reading-error-messages))*
+> - **Console:** the developer tools tab where you can type JavaScript. *([A player scored 999,999 points by editing the page. How?](/lessons/frontend-and-backend))*
+> - **Class wall:** the small app that you built with an AI, where classmates post messages. *([Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai))*
 
-## 40 lines and a "Done!"
+## The AI says "Done!". Is it?
 
-You ask your AI to add a "post a message" button to your class wall. It writes 40 lines of code and says "Done!".
+A first version of your class wall often forgets every message after a reload. So you ask your AI to save the messages on the server. It changes a few files and says "Done!".
 
-Does it save empty messages? You can't tell if you can't read it. Here's the part that runs on the server:
+Does it save empty messages too? You can't tell if you can't read the code. Here's one part that it wrote. This part runs on the server:
 
 ```js
 app.post("/api/messages", async (req, res) => {
@@ -240,7 +241,7 @@ Code can also hand a function to other code, which calls it later. This is calle
 
 ## Waiting for slow work: `async` and `await`
 
-Some work is slow, like saving to a **database**: the program that keeps your app's data, from [Your app forgot everyone's messages overnight. Why?](/lessons/what-is-a-database). JavaScript doesn't stop and wait by itself. The code must say when it needs the answer first.
+Some work is slow, like saving to a **database**: the program that keeps your app's data. The lesson after this one, [Your app forgot everyone's messages overnight. Why?](/lessons/what-is-a-database), explains databases. JavaScript doesn't stop and wait by itself. The code must say when it needs the answer first.
 
 ```js
 async function countMessages() {
@@ -284,7 +285,9 @@ app.get("/api/messages", (req, res) => {
 
 `400` means "Bad Request": the request was wrong. If the code sets no status code, the answer has `200` (OK). The names `req` and `res` are a habit that the Express documentation uses, so you'll see them almost everywhere.
 
-> **In short:** `app.get` and `app.post` connect an endpoint to a handler. `req` is what came in. `res` is what you send back.
+An endpoint together with its handler is called a **route**.
+
+> **In short:** `app.get` and `app.post` connect an endpoint to a handler. Together, they make a route. `req` is what came in. `res` is what you send back.
 
 ---
 

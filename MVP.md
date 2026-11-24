@@ -50,16 +50,16 @@ Each lesson is a real problem people hit when building with AI. Files are named 
 | 6 | `frontend-and-backend` | A player scored 999,999 points by editing the page. How? | Frontend, backend, trust boundary |
 | 7 | `what-is-an-api` | The hidden conversation behind every button you tap | API, endpoint, JSON |
 | 8 | `your-first-app-with-ai` | Your first app in an afternoon, with an AI doing the typing | AI coding tools, a project and its files, running an app on your laptop, a preview link, changing it with prompts |
-| 9 | `what-is-a-database` | Your app forgot everyone's messages overnight. Why? | Database, tables, rows, persistence |
-| 10 | `how-a-computer-runs-your-code` | Your app restarted and all the likes vanished | CPU, memory, disk, process |
-| 11 | `localhost-vs-production` | It works on my laptop. Why can't my friend open it? | Localhost, hosting, deploying, domains |
-| 12 | `environment-variables` | Your app's secrets don't belong in your code. Here's where they go | Configuration, environment variables, `.env` |
-| 13 | `packages-and-dependencies` | It works on my machine, but not on yours. Blame the packages | Packages, npm, versions, lockfiles |
-| 14 | `git-as-an-undo-button` | The AI broke your working app. Here's your undo button | Git, commits, branches, GitHub |
-| 15 | `reading-error-messages` | The error message is telling you what's wrong. Read it first | Errors, stack traces, logs, terminal, browser console |
-| 16 | `what-is-the-cloud` | There is no cloud. It's someone else's computer | Cloud providers (AWS, Google Cloud, Azure), pay-as-you-go, AWS building blocks |
-| 17 | `hosting-platforms` | From your laptop to a real website in one push | Hosting platforms, deploys from GitHub, builds, CDNs, serverless functions, preview links |
-| 18 | `reading-javascript` | The AI wrote 40 lines of code. Can you read them? | Variables, strings, arrays, objects, functions, `===`, arrow functions, `async`/`await`, template literals, `req` and `res` |
+| 9 | `reading-javascript` | The AI wrote your code. Can you read it? | Variables, strings, arrays, objects, functions, `===`, arrow functions, `async`/`await`, template literals, `req` and `res` |
+| 10 | `what-is-a-database` | Your app forgot everyone's messages overnight. Why? | Database, tables, rows, persistence |
+| 11 | `how-a-computer-runs-your-code` | Your app restarted and all the likes vanished | CPU, memory, disk, process |
+| 12 | `localhost-vs-production` | It works on my laptop. Why can't my friend open it? | Localhost, hosting, deploying, domains |
+| 13 | `environment-variables` | Your app's secrets don't belong in your code. Here's where they go | Configuration, environment variables, `.env` |
+| 14 | `packages-and-dependencies` | It works on my machine, but not on yours. Blame the packages | Packages, npm, versions, lockfiles |
+| 15 | `git-as-an-undo-button` | The AI broke your working app. Here's your undo button | Git, commits, branches, GitHub |
+| 16 | `reading-error-messages` | The error message is telling you what's wrong. Read it first | Errors, stack traces, logs, terminal, browser console |
+| 17 | `what-is-the-cloud` | There is no cloud. It's someone else's computer | Cloud providers (AWS, Google Cloud, Azure), pay-as-you-go, AWS building blocks |
+| 18 | `hosting-platforms` | From your laptop to a real website in one push | Hosting platforms, deploys from GitHub, builds, CDNs, serverless functions, preview links |
 
 Lessons 1–5 were one lesson in an earlier draft. They were split so each idea gets enough room at a beginner's pace. The earlier draft is in `content/drafts/source-for-lessons-2-to-5.md` as source material.
 

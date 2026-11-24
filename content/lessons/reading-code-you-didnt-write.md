@@ -286,7 +286,7 @@ The last point is the real test. You do not need to be able to write every line.
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Review your last big AI change.** Run `git log --oneline` and find a change from the past week. To see its files, run `git diff --stat <hash>~1 <hash>`. To read it, run `git diff <hash>~1 <hash>`. Go through the checklist and write down what you find.
 2. **Do the quick searches** over your full project, not only the latest change.

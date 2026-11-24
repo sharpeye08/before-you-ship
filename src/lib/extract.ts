@@ -79,16 +79,40 @@ export function extract(lessons: Lesson[]) {
   return { terms, flags, prompts };
 }
 
+// How a reader looks a term up: no backticks, no case, no leading dots or symbols.
+// ".env file" → "env file", "`async` and `await`" → "async and await".
+export const sortKey = (term: string) =>
+  term.replace(/`/g, '').toLowerCase().replace(/^[^a-z0-9]+/, '').trim();
+// A–Z letter a term is filed under, or "#" for terms that start with a digit.
+export const letterOf = (term: string) => {
+  const c = sortKey(term)[0] ?? '';
+  return /[a-z]/.test(c) ? c.toUpperCase() : '#';
+};
+
+type Entry = Term & { also: { slug: string; title: string; order: number }[] };
+
 // Glossary: one entry per term (case-insensitive), keeping the earliest lesson's definition.
+// A one-word term that a combined "X and Y" term already covers ("await" in
+// "async and await") is folded into that entry too.
 export function glossary(terms: Term[]) {
-  const byKey = new Map<string, Term & { also: { slug: string; title: string }[] }>();
+  const byKey = new Map<string, Entry>();
   for (const t of [...terms].sort((a, b) => a.order - b.order)) {
-    const key = t.term.toLowerCase();
+    const key = sortKey(t.term);
     const found = byKey.get(key);
-    if (found) found.also.push({ slug: t.slug, title: t.title });
+    if (found) found.also.push({ slug: t.slug, title: t.title, order: t.order });
     else byKey.set(key, { ...t, also: [] });
   }
-  return [...byKey.values()].sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' }));
+  for (const [key, single] of byKey) {
+    if (/\s/.test(key)) continue;
+    const combinedKey = [...byKey.keys()].find((k) => k.split(/\s+and\s+/).length > 1 && k.split(/\s+and\s+/).includes(key));
+    if (!combinedKey) continue;
+    const combined = byKey.get(combinedKey)!;
+    const [keep, drop] = combined.order <= single.order ? [combined, single] : [single, combined];
+    keep.also.push({ slug: drop.slug, title: drop.title, order: drop.order }, ...drop.also);
+    keep.also.sort((a, b) => a.order - b.order);
+    byKey.delete(keep === combined ? key : combinedKey);
+  }
+  return [...byKey.values()].sort((a, b) => sortKey(a.term).localeCompare(sortKey(b.term), 'en', { sensitivity: 'base' }));
 }
 
 // Minimal, safe inline Markdown: escapes HTML, then renders `code`, **bold**, *italic* and [links](url).

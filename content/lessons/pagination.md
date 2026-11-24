@@ -284,7 +284,7 @@ Offset is fine when the table stays small. It's also fine when you limit how dee
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Try a huge limit.** Use your staging app, the copy of your app for testing. Add `?limit=1000000` (or the name your app uses) to a list request. You must get at most your maximum.
 2. **Time a deep page.** If you use offset, fill a staging table with a million fake rows (the indexes lesson shows how). Then run `EXPLAIN ANALYZE` on page 1 and on a page near the end. This command runs the query and shows the time for each step. Compare the times.

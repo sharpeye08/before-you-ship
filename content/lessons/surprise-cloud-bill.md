@@ -260,7 +260,7 @@ For bandwidth:
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Find every meter.** List every service that your app uses. For each service, open its usage or billing page and find what it charges for.
 2. **Set alerts and limits today.** On each service, set an alert at a small amount. Where possible, also set a hard limit. This takes ten minutes.

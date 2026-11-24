@@ -1,7 +1,7 @@
 ---
 title: "Your app forgot everyone's messages overnight. Why?"
 slug: what-is-a-database
-order: 9
+order: 10
 level: 1
 levelName: Foundations
 concepts: [Database, Tables, Rows, Persistence]

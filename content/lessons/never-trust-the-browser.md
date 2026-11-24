@@ -273,7 +273,7 @@ When a query fails because of RLS, the AI can suggest a dangerous "fix": use the
 
 ## Test your own app in 10 minutes
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 **Test 1: Skip your own form (in Chrome).**
 

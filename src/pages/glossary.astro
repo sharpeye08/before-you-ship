@@ -3,14 +3,13 @@
 import Reading from '../layouts/Reading.astro';
 import Icon from '../components/Icon.astro';
 import { getLessons } from '../lib/lessons';
-import { extract, glossary, inline, plain } from '../lib/extract';
+import { extract, glossary, inline, letterOf, plain } from '../lib/extract';
 
 const lessons = await getLessons();
 const entries = glossary(extract(lessons).terms);
 // Level of the lesson that first teaches each term, so readers can show only their level's words.
 const levelOf = new Map(lessons.map((l) => [l.data.order, l.data.level]));
-const letters = [...new Set(entries.map((e) => e.term[0].toUpperCase()))].filter((c) => /[A-Z]/.test(c));
-const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#');
+const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) => /[A-Z]/.test(c));
 ---
 
 <Reading title="Glossary" width="wide" description="Every key term from every lesson, in plain English, with a link to the lesson that explains it.">
@@ -63,7 +62,19 @@ const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#')
                 <a href={`/lessons/${e.slug}`} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
                   {e.order}. {e.title}
                 </a>
-                {e.also.length > 0 && <> · also in {e.also.length} other {e.also.length === 1 ? 'lesson' : 'lessons'}</>}
+                {e.also.length > 0 && (
+                  <>
+                    {' '}· also in{' '}
+                    {e.also.map((a, j) => (
+                      <>
+                        {j > 0 && ', '}
+                        <a href={`/lessons/${a.slug}`} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
+                          {a.order}. {a.title}
+                        </a>
+                      </>
+                    ))}
+                  </>
+                )}
               </span>
             </dd>
           </div>

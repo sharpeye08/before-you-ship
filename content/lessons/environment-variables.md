@@ -1,7 +1,7 @@
 ---
 title: "Your app's secrets don't belong in your code. Here's where they go"
 slug: environment-variables
-order: 12
+order: 13
 level: 1
 levelName: Foundations
 concepts: [Configuration, Environment variables, .env]

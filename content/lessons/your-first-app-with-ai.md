@@ -213,9 +213,9 @@ Then check one important thing: **where do the messages go?** Post a message. Re
 
 A first version often keeps messages only inside the page in your browser. Then a reload clears them, and nobody else sees them. You can ask: *"Make the messages stay after a reload, and let everyone see the same messages."* How the AI saves them matters a lot. [Your app forgot everyone's messages overnight. Why?](/lessons/what-is-a-database) shows what can go wrong.
 
-It's normal not to understand most of the code. [The AI wrote 40 lines of code. Can you read them?](/lessons/reading-javascript), the last lesson in Level 1, teaches you to read it.
+It's normal not to understand most of the code. The next lesson, [The AI wrote your code. Can you read it?](/lessons/reading-javascript), teaches you to read it.
 
-> **In short:** sort the files into frontend and backend. Check where your data is saved. At the end of Level 1, you learn to read the code itself.
+> **In short:** sort the files into frontend and backend. Check where your data is saved. In the next lesson, you learn to read the code itself.
 
 ---
 

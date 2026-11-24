@@ -70,7 +70,7 @@ quiz:
 > - **Database:** the place where your app keeps its data, in tables. *([Your app forgot everyone's messages overnight. Why?](/lessons/what-is-a-database))*
 > - **Headers:** `Name: value` lines of extra details on requests and responses. *([Every website is a conversation. Here's how it goes](/lessons/http-requests-and-responses))*
 > - **Secret:** a value that lets someone act as you. *([Your app's secrets don't belong in your code. Here's where they go](/lessons/environment-variables))*
-> - **Reading JavaScript:** `const`, `===`, `async` and `await`, and the `req` and `res` of a server. *([The AI wrote 40 lines of code. Can you read them?](/lessons/reading-javascript))*
+> - **Reading JavaScript:** `const`, `===`, `async` and `await`, and the `req` and `res` of a server. *([The AI wrote your code. Can you read it?](/lessons/reading-javascript))*
 
 ## The table you never want to see
 
@@ -216,16 +216,20 @@ const passwordHash = crypto.createHash("sha256").update(password).digest("hex");
 await db.user.create({ data: { email, passwordHash } });
 ```
 
-In plain English: the code hashes the password with SHA-256 and saves a new user row. It looks secure. But SHA-256 is fast and there is no salt. So Mia and Sam get the same hash, and attackers can crack common passwords quickly.
+In plain English: the code hashes the password with SHA-256 and saves a new user row. The curly brackets on line 2 make objects. `{ email, passwordHash }` is a short way to write `{ email: email, passwordHash: passwordHash }`. Each property gets its name and its value from the variable with the same name. `data` holds the values for the new row.
+
+The code looks secure. But SHA-256 is fast and there is no salt. So Mia and Sam get the same hash, and attackers can crack common passwords quickly.
 
 ### Bug 2: The token in localStorage
 
 ```js
-const { token } = await response.json();
-localStorage.setItem("token", token);
+const data = await response.json();
+localStorage.setItem("token", data.token);
 ```
 
-In plain English: this code runs in the browser, after the login request comes back. It saves the token in **localStorage**, a storage area in the browser. Any JavaScript on your page can read localStorage. If an attacker gets one script onto your page, it can send away every user's token. OWASP's advice is to keep session IDs in `HttpOnly` cookies.
+In plain English: this code runs in the browser, after the login request comes back. `response` is the server's answer. `response.json()` reads the JSON in it and turns it into an object, and `data.token` is the token inside.
+
+Then the code saves the token in **localStorage**, a storage area in the browser. Any JavaScript on your page can read localStorage. If an attacker gets one script onto your page, it can send away every user's token. OWASP's advice is to keep session IDs in `HttpOnly` cookies.
 
 ### Bug 3: Smaller leaks
 
@@ -254,7 +258,7 @@ const passwordHash = await argon2.hash(password);
 await db.user.create({ data: { email, passwordHash } });
 ```
 
-In plain English: `argon2.hash` makes a random salt and hashes the password slowly with Argon2id. It gives back one piece of text that holds the salt, the settings and the hash. The code saves only that text, never the password.
+In plain English: line 2 uses the same short form as Bug 1. `argon2.hash` makes a random salt and hashes the password slowly with Argon2id. It gives back one piece of text that holds the salt, the settings and the hash. The code saves only that text, never the password.
 
 **At login, check what the user typed:**
 
@@ -269,7 +273,7 @@ if (!user || !passwordOk) {
 
 In plain English:
 
-1. **Line 1:** find the user with this email. If there is no such user, `user` is empty.
+1. **Line 1:** find the user with this email. `{ where: { email } }` is the same short form: "where the email is this email". If there is no such user, `user` is empty.
 2. **Line 2:** `A ? B : C` is a short "if". It means: if A, use B, or else use C. So the code takes the user's stored hash, or `fakeHash` when there is no user.
 3. **Line 3:** `argon2.verify` hashes what the user typed with the salt from the stored hash. It gives `true` if the two hashes match.
 4. **Lines 4–6:** `!` means "not" and `||` means "or". If there is no user, or the password is wrong, the server sends the same answer. `401` is the status code for a failed login.
@@ -297,16 +301,17 @@ This is how Express sends the `Set-Cookie` header that you saw earlier. `session
 
 ## Test your own app
 
-You need an app with a login page that you built. If you do not have one yet, start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). You also need Chrome on a laptop or desktop. Open your app and log in.
+You need an app with a login that you built. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). You also need Chrome on a laptop or desktop. Built it in an AI app builder? Ask its AI to do each step below for you if you get stuck.
 
-1. **Look at your users table.** Ask your AI: *"Where does my app keep its users? Give me simple steps to see the rows of that table."* Follow the steps, and find the password column. It must hold long text that starts with something like `$argon2id$` or `$2b$` (bcrypt). If you can read a password, stop and fix that first.
-2. **Look at your cookies.** Open developer tools (F12 on Windows, Cmd+Option+I on Mac). Click the **Application** tab, then **Cookies** on the left. Pick your site and find your login cookie. Check that **HttpOnly**, **Secure** and **SameSite** are set.
-3. **Try to read the cookie with JavaScript.** In the **Console** tab, type `document.cookie` and press Enter. Your session cookie must **not** appear.
-4. **Check localStorage.** In the Application tab, open **Local Storage**. Look for a token there.
-5. **Test the error message.** Log out. Try an email that has no account. Then try a real email with a wrong password. The two messages must be the same.
-6. **Test log out.** Copy your session cookie's name and value from the Application tab. Log out. In the cookie list, double-click the empty row and add a cookie with the same name and value. Reload the page. If you are logged in again, the server did not end the old session.
+1. **Add a login first, if your app has none.** The class wall has no login yet. Ask your AI: *"Add a simple sign-up and login to my class wall, with an email and a password. Only people who are logged in can post. Store only a slow hash of each password, made with Argon2id or bcrypt. Keep the login in a session cookie with the HttpOnly, Secure and SameSite flags."* Then test it: sign up, log out and log in again. Open your app in its own tab, for example with its preview link, so that developer tools show only your app.
+2. **Look at your users table.** Ask your AI: *"Where does my app keep its users? Give me simple steps to see the rows of that table."* Follow the steps, and find the password column. It must hold long text that starts with something like `$argon2id$` or `$2b$` (bcrypt). If you can read a password, stop and fix that first.
+3. **Look at your cookies.** Open developer tools (F12 on Windows, Cmd+Option+I on Mac). Click the **Application** tab, then **Cookies** on the left. Pick your site and find your login cookie. Check that **HttpOnly**, **Secure** and **SameSite** are set.
+4. **Try to read the cookie with JavaScript.** In the **Console** tab, type `document.cookie` and press Enter. Your session cookie must **not** appear.
+5. **Check localStorage.** In the Application tab, open **Local Storage**. Look for a token there.
+6. **Test the error message.** Log out. Try an email that has no account. Then try a real email with a wrong password. The two messages must be the same.
+7. **Test log out.** Copy your session cookie's name and value from the Application tab. Log out. In the cookie list, double-click the empty row and add a cookie with the same name and value. Reload the page. If you are logged in again, the server did not end the old session.
 
-With a login service, the service keeps the passwords, so you can skip step 1. The other steps still apply.
+With a login service, the service keeps the passwords, so you can skip step 2. The other steps still apply.
 
 ---
 
@@ -378,4 +383,5 @@ As a general rule, one hash must take less than one second. The Node `argon2` pa
 - [Set-Cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie): MDN Web Docs. What `HttpOnly`, `Secure`, `SameSite` and `Max-Age` do, `SameSite=None` needing `Secure`, the localhost exception, and browsers that default to `Lax`.
 - [node-argon2](https://github.com/ranisalt/node-argon2) and [its Options page](https://github.com/ranisalt/node-argon2/wiki/Options): node-argon2 on GitHub. `argon2.hash` and `argon2.verify(hash, password)`, Argon2id by default with 64 MiB of memory, 3 iterations and 4 threads, and a random salt that is stored in the hash.
 - [jsonwebtoken](https://github.com/auth0/node-jsonwebtoken): Auth0 on GitHub. `jwt.decode()` does not check whether the signature is valid, and `jwt.verify()` does.
+- [Object initializer](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Object_initializer) and [Response: json() method](https://developer.mozilla.org/en-US/docs/Web/API/Response/json): MDN Web Docs. The short form `{ a, b }` for `{ a: a, b: b }`, and `response.json()` reading a JSON response into an object.
 - [Express](https://expressjs.com/) and [res.cookie()](https://expressjs.com/en/5x/api/response.html): Express docs. Express is a web framework for Node, and `res.cookie()` takes the `httpOnly`, `secure`, `sameSite` and `maxAge` options, with `maxAge` in milliseconds.

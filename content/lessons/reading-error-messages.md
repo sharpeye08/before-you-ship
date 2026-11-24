@@ -1,7 +1,7 @@
 ---
 title: "The error message is telling you what's wrong. Read it first"
 slug: reading-error-messages
-order: 15
+order: 16
 level: 1
 levelName: Foundations
 concepts: [Errors, Stack traces, Logs, Terminal, Browser console]

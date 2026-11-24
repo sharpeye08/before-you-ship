@@ -22,9 +22,14 @@ const groups = LEVELS.map((level) => {
 }).filter((g) => g.lessons.length);
 
 const total = flags.length;
-const promptText =
-  'Review my app for each of these problems. For every item, tell me whether my code has it, where, and how to fix it:\n\n' +
-  flags.map((f) => `- ${plain(f.text)}`).join('\n');
+// The copied prompt holds only the levels the reader has reached (worked out in the browser).
+const promptIntro =
+  'Review my app for each of these problems. For every item, tell me whether my code has it, where, and how to fix it:\n\n';
+const promptByLevel = LEVELS.map((level) => ({
+  n: level.n,
+  text: flags.filter((f) => f.level === level.n).map((f) => `- ${plain(f.text)}`).join('\n'),
+}));
+const levelOfSlug = JSON.stringify(Object.fromEntries(lessons.map((l) => [l.id, l.data.level])));
 ---
 
 <Reading title="Pre-ship checklist" description="Every red flag from every lesson in one checklist to run before you launch." width="wide">
@@ -44,10 +49,14 @@ const promptText =
       <div class="h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full w-0 rounded-full bg-accent transition-[width] duration-300" data-fill></div></div>
     </div>
     <div class="mt-8 flex flex-wrap gap-3">
-      <button type="button" class="btn btn-light" data-copy-prompt><Icon name="copy" size={18} /> <span>Copy as a prompt for your AI</span></button>
+      <button type="button" class="btn btn-light" data-copy-prompt data-levels={levelOfSlug}><Icon name="copy" size={18} /> <span>Copy Level 1 as a prompt for your AI</span></button>
       <button type="button" class="btn btn-ghost" data-reset>Reset ticks</button>
     </div>
-    <textarea hidden data-prompt>{promptText}</textarea>
+    <p class="mt-3 max-w-[680px] text-sm">
+      The prompt holds only the levels you have reached. Mark a lesson as completed to add its level.
+    </p>
+    <textarea hidden data-prompt-intro>{promptIntro}</textarea>
+    {promptByLevel.map((p) => <textarea hidden data-prompt={p.n}>{p.text}</textarea>)}
   </header>
 
   {
@@ -92,6 +101,7 @@ const promptText =
 </style>
 
 <script>
+  import { getCompleted } from '../lib/progress';
   const KEY = 'bys:checklist';
   const load = (): Record<string, boolean> => {
     try {
@@ -133,16 +143,27 @@ const promptText =
     paint();
   });
 
+  // Reached level: the highest level with a completed lesson, or Level 1 if none.
   const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-prompt]')!;
+  const label = copyBtn.querySelector('span')!;
+  let levelOf: Record<string, number> = {};
+  try {
+    levelOf = JSON.parse(copyBtn.dataset.levels || '{}');
+  } catch {}
+  const reached = Math.max(1, ...getCompleted().map((slug) => levelOf[slug] ?? 0));
+  const copyLabel = reached === 1 ? 'Copy Level 1 as a prompt for your AI' : `Copy Levels 1 to ${reached} as a prompt for your AI`;
+  label.textContent = copyLabel;
   copyBtn.addEventListener('click', async () => {
-    const text = document.querySelector<HTMLTextAreaElement>('[data-prompt]')!.value;
-    const label = copyBtn.querySelector('span')!;
+    const parts = [...document.querySelectorAll<HTMLTextAreaElement>('[data-prompt]')]
+      .filter((t) => Number(t.dataset.prompt) <= reached && t.value.trim())
+      .map((t) => t.value);
+    const text = document.querySelector<HTMLTextAreaElement>('[data-prompt-intro]')!.value + parts.join('\n');
     try {
       await navigator.clipboard.writeText(text);
       label.textContent = 'Copied. Paste it into your AI';
     } catch {
       label.textContent = 'Copy failed. Select the text manually';
     }
-    setTimeout(() => (label.textContent = 'Copy as a prompt for your AI'), 2500);
+    setTimeout(() => (label.textContent = copyLabel), 2500);
   });
 </script>

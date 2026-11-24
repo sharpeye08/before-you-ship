@@ -303,7 +303,7 @@ The batched queries search by `author_id` or `recipe_id`. On a big table, those 
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Turn on query logging** in development, as shown above. Or ask your AI how to do it for your ORM.
 2. **Load each important page once** and count the queries. Check the homepage, dashboards, and any list or feed.

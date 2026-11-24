@@ -1,7 +1,7 @@
 ---
 title: "It works on my machine, but not on yours. Blame the packages"
 slug: packages-and-dependencies
-order: 13
+order: 14
 level: 1
 levelName: Foundations
 concepts: [Packages, npm, package.json, Versions, node_modules, Lockfiles]

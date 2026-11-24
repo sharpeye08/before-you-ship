@@ -277,7 +277,7 @@ With few users, a cache is a nice extra. With many users, your database may only
 
 ## Test your own app
 
-You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Read your headers.** Open your live app, then open developer tools (F12 on Windows, Cmd+Option+I on Mac).
 2. Click the **Network** tab and reload the page.
