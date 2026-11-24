@@ -28,6 +28,15 @@ const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2),
 // field, there are no separate colour layers to blend: the colour follows the brightness.
 const LADDER = ['#050506', '#0b0c0d', '#121414', '#1a1f1d', '#22312a', '#2c4d3d', '#4f9772', '#dff7ea'].map(hex);
 
+// Optional "nebula" colours (preview): modelled on a supernova remnant photo. The same gas field is drawn
+// with three tone sets that mix smoothly across space at the same brightness step (magenta to pink,
+// deep blue to cyan, a little green), and stars are gold. The default palette above is unchanged.
+const NEBULA_A = ['#060308', '#1a0716', '#320b2c', '#561242', '#8a1c66', '#c8358f', '#ff70c8', '#ffe6f5'].map(hex);
+const NEBULA_B = ['#03050a', '#06101f', '#0a1d3a', '#10305f', '#1a4f94', '#2d7fd0', '#62c6f0', '#e6fbff'].map(hex);
+const NEBULA_C = ['#030604', '#071409', '#0c2612', '#123d1d', '#1c5e2c', '#2e8f45', '#6ed38a', '#eafff0'].map(hex);
+const GOLD = ['#050404', '#140d05', '#2a1a08', '#4a2c0c', '#7a4812', '#b8701c', '#ffb44c', '#fff1d6'].map(hex);
+export type Palette = 'default' | 'nebula';
+
 // Scenes only change how much gas there is and how it moves, never the colours.
 const calm = { gas: 0.5, energy: 0.4, ripple: 0, stars: 0.9 };
 const open = { gas: 0.66, energy: 0.6, ripple: 0, stars: 1 };
@@ -63,6 +72,10 @@ uniform vec3 uReveal;        // intro mask: centre x, y (cells), radius (cells);
 uniform vec4 uDims[8];       // text areas in cells: left, top, right, bottom
 uniform int uNDims;
 uniform vec3 uLadder[8];
+uniform vec3 uLadderB[8];     // second tone set (nebula palette only)
+uniform vec3 uLadderC[8];     // third tone set (nebula palette only)
+uniform vec3 uGold[8];        // star tones (nebula palette only)
+uniform vec4 uMix;           // weight of set B, weight of set C, gold stars (0/1), gas boost
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){
@@ -131,7 +144,8 @@ void main(){
   float light = uPtr.z * exp(-pd * pd / 0.012) * (0.4 + gas * 1.5);
 
   // Ladder position (0 = empty sky, 7 = brightest).
-  float v = 0.25 + gas * 6.4 + light * 2.0;
+  float v = 0.25 + gas * 6.4 * uMix.w + light * 2.0;
+  float vGas = v;
 
   // Stars: single cells, the brightest as a small cross. None behind text.
   vec2 sc = floor(cell + vec2(0.0, floor(uScroll * uGrid.y * 0.05)));
@@ -159,12 +173,19 @@ void main(){
   float b = bayer4(cell);
   v = clamp(v, 0.0, 7.0);
   int idx = min(int(floor(v)) + (fract(v) > b ? 1 : 0), 7);
-  o = vec4(uLadder[idx], 1.0);
+  // Colour: with the nebula palette, three tone sets mix smoothly across space at the same step,
+  // so the hues flow into each other (no layers). Stars that outshine the gas are gold.
+  float mB = uMix.x * smoothstep(0.5, 0.78, fbm(q * 0.6 + w * 0.9 + vec2(2.7, t * 0.008)));
+  float mC = uMix.y * smoothstep(0.52, 0.8, fbm(q * 0.9 + vec2(9.1, -t * 0.006)));
+  vec3 col = mix(mix(uLadder[idx], uLadderB[idx], mB), uLadderC[idx], mC);
+  if (uMix.z > 0.5 && star > 0.0 && v > vGas + 0.01) col = uGold[idx];
+  o = vec4(col, 1.0);
 }`;
 
 export interface SkyOptions {
   reducedMotion: boolean;
   ambientFps?: number;
+  palette?: Palette;
 }
 
 export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
@@ -194,8 +215,15 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
   const u = {
     grid: U('uGrid'), time: U('uTime'), scroll: U('uScroll'), scene: U('uScene'), ptr: U('uPtr'),
     reveal: U('uReveal'), dims: U('uDims'), ndims: U('uNDims'), ladder: U('uLadder'),
+    ladderB: U('uLadderB'), ladderC: U('uLadderC'), gold: U('uGold'), mix: U('uMix'),
   };
-  gl.uniform3fv(u.ladder, LADDER.flat());
+  const nebula = opts.palette === 'nebula';
+  gl.uniform3fv(u.ladder, (nebula ? NEBULA_A : LADDER).flat());
+  gl.uniform3fv(u.ladderB, (nebula ? NEBULA_B : LADDER).flat());
+  gl.uniform3fv(u.ladderC, (nebula ? NEBULA_C : LADDER).flat());
+  gl.uniform3fv(u.gold, GOLD.flat());
+  // Default palette: weights 0, no gold stars, no boost, so it renders exactly as before.
+  gl.uniform4f(u.mix, nebula ? 0.75 : 0, nebula ? 0.35 : 0, nebula ? 1 : 0, nebula ? 1.4 : 1);
 
   const reduce = opts.reducedMotion;
   const ambient = opts.ambientFps ?? 24;

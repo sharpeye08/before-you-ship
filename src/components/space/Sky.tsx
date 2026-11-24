@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { createSky } from '../../lib/sky/engine';
+import { createSky, type Palette } from '../../lib/sky/engine';
 
 // Fixed sky behind the whole page. The renderer lives in lib/sky/engine.ts.
-export default function Sky() {
+export default function Sky({ palette = 'default' }: { palette?: Palette }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [fallback, setFallback] = useState(false);
 
@@ -13,6 +13,7 @@ export default function Sky() {
     try {
       sky = createSky(canvas, {
         reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        palette,
       });
     } catch (err) {
       console.warn(err);
