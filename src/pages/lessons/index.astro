@@ -15,7 +15,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
   <header data-dim >
     <h1 class="text-[clamp(3rem,8vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em]">{lessons.length} lessons.</h1>
     <p class="page-intro max-w-[62ch]">
-      {lessons.length} lessons in {levels.length} levels, easiest first. Each one takes about 10–15 minutes. Start at the top,
+      {lessons.length} lessons in {levels.length} levels, easiest first. Most take 10 to 20 minutes. Start at the top,
       <a href="/start" class="underline decoration-white/35 underline-offset-4 hover:decoration-white">take the placement test</a>, or jump to what you need.
     </p>
 
@@ -71,7 +71,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
                     <span class="block text-[1.08rem] font-medium underline-offset-4 group-hover:underline" data-row-title>
                       {l.title}
                     </span>
-                    <span class="mt-0.5 block truncate text-sm">{l.concepts.join(' · ')}</span>
+                    <span class="mt-0.5 block truncate text-sm">{l.concepts.slice(0, 3).join(' · ')}{l.concepts.length > 3 ? ' · …' : ''}</span>
                   </span>
                   <span class="hidden flex-none text-sm sm:block">{l.minutes} min</span>
                   <Icon name="chevron-right" size={18} />

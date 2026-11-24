@@ -14,17 +14,21 @@ export async function getStaticPaths() {
     params: { slug: lesson.id },
     props: {
       lesson,
+      prev: lessons[i - 1] ? summarize(lessons[i - 1]) : null,
       next: lessons[i + 1] ? summarize(lessons[i + 1]) : null,
       total: lessons.length,
+      // Position inside the level ("Lesson 2 of 16 in Foundations") feels more doable than "2 of 68".
+      inLevel: lessons.filter((l) => l.data.level === lesson.data.level).findIndex((l) => l.id === lesson.id) + 1,
+      levelTotal: lessons.filter((l) => l.data.level === lesson.data.level).length,
     },
   }));
 }
 
-const { lesson, next, total } = Astro.props;
+const { lesson, prev, next, total, inLevel, levelTotal } = Astro.props;
 const { Content, headings } = await render(lesson);
 const info = summarize(lesson);
 const toc = [
-  ...headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ id: h.slug, text: h.text, depth: h.depth })),
+  ...headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.text !== 'References').map((h) => ({ id: h.slug, text: h.text, depth: h.depth })),
   { id: 'quiz-title', text: 'Check yourself', depth: 2 },
 ];
 // Collapsed contents: a short line per heading, its length following the title's length.
@@ -64,7 +68,7 @@ const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : 
       </aside>
 
         <div data-dim>
-        <p class="text-sm">Level {info.level} · {info.levelName} · Lesson {info.order} of {total}</p>
+        <p class="text-sm">Level {info.level} · {info.levelName} · Lesson {inLevel} of {levelTotal} in this level</p>
         <h1 class="mt-4 text-[clamp(2rem,4.4vw,2.75rem)] leading-[1.15] font-medium tracking-[-0.03em] text-balance">{info.title}</h1>
         <p class="mt-4 text-sm">{info.minutes} min read</p>
         {
@@ -86,17 +90,30 @@ const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : 
 
         <Quiz questions={lesson.data.quiz} />
 
-        <div class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+        <div class="mt-12 border-t border-line pt-8">
           <button type="button" class="btn btn-light" data-complete data-slug={info.slug}><span data-complete-label>Mark as completed</span></button>
+          <p class="mt-3 text-sm">Saved in this browser. Completed lessons add their quiz questions to <a href="/review" class="underline decoration-white/30 underline-offset-4 hover:decoration-white">Review mode</a>.</p>
+        </div>
+        <nav aria-label="Other lessons" class="mt-10 grid gap-4 sm:grid-cols-2">
+          {
+            prev ? (
+              <a href={`/lessons/${prev.slug}`} class="rounded-2xl border border-line p-4 hover:border-white/40">
+                <span class="block text-sm">Previous lesson</span>
+                <span class="mt-1 block font-medium">{prev.title}</span>
+              </a>
+            ) : (
+              <span />
+            )
+          }
           {
             next && (
-              <a href={`/lessons/${next.slug}`} class="max-w-sm text-right">
+              <a href={`/lessons/${next.slug}`} class="rounded-2xl border border-line p-4 text-right hover:border-white/40">
                 <span class="block text-sm">Next lesson</span>
-                <span class="mt-1 block font-medium underline decoration-white/30 underline-offset-4 hover:decoration-white">{next.title}</span>
+                <span class="mt-1 block font-medium">{next.title}</span>
               </a>
             )
           }
-        </div>
+        </nav>
 
         </div>
     <!-- Contents, small screens: a floating button that opens the list. -->
@@ -122,7 +139,7 @@ const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : 
     </dialog>
     </Fragment>
     <script>
-      import { isCompleted, setCompleted, recordVisit } from '../../lib/progress';
+      import { isCompleted, setCompleted } from '../../lib/progress';
 
       // Keep the current section marked while reading (the layout handles the app bar).
       let ticking = false;
@@ -180,7 +197,6 @@ const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : 
       const button = document.querySelector<HTMLButtonElement>('[data-complete]')!;
       const label = button.querySelector<HTMLElement>('[data-complete-label]')!;
       const slug = button.dataset.slug!;
-      recordVisit(slug);
       const paint = () => {
         const done = isCompleted(slug);
         label.textContent = done ? 'Completed' : 'Mark as completed';

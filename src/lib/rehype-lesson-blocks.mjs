@@ -2,6 +2,7 @@
 // - blockquotes starting with "Before you start", "In short:" or "Go deeper:" become callouts
 // - tables get a scrollable wrapper for small screens
 // - links to other sites open in a new tab
+// - the References section folds into a closed <details>
 
 const CALLOUTS = [
   ['before you start', 'callout callout-start'],
@@ -60,6 +61,29 @@ function walk(node) {
   }
 }
 
+// The References section (always last) folds into a closed <details>, so the quiz after the lesson
+// is not buried under a long list of links.
+function foldReferences(tree) {
+  const kids = tree.children || [];
+  const i = kids.findIndex((n) => n.type === 'element' && n.tagName === 'h2' && textOf(n).trim() === 'References');
+  if (i < 0) return;
+  const rest = kids.slice(i + 1);
+  const links = rest.reduce((n, node) => n + JSON.stringify(node).split('"tagName":"a"').length - 1, 0);
+  const details = {
+    type: 'element',
+    tagName: 'details',
+    properties: { className: ['references'] },
+    children: [
+      { type: 'element', tagName: 'summary', properties: {}, children: [{ type: 'text', value: `References (${links})` }] },
+      ...rest,
+    ],
+  };
+  tree.children = [...kids.slice(0, i), details];
+}
+
 export default function rehypeLessonBlocks() {
-  return (tree) => walk(tree);
+  return (tree) => {
+    walk(tree);
+    foldReferences(tree);
+  };
 }

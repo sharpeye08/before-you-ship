@@ -8,8 +8,9 @@ import { LEVELS } from '../config';
 
 // [lesson slug, quiz question index]; chosen because each question makes sense on its own.
 const PICKS: [string, number][] = [
-  ['website-errors', 0],
-  ['what-is-a-database', 4],
+  // Level 1: plain everyday questions, no error codes or jargon (a beginner should be able to try them).
+  ['what-happens-when-you-open-a-website', 4],
+  ['how-a-computer-runs-your-code', 1],
   ['git-as-an-undo-button', 0],
   ['logged-in-doesnt-mean-allowed', 0],
   ['sql-injection', 5],
@@ -46,6 +47,11 @@ const firstOfLevel = Object.fromEntries(
     15 questions, 3 from each level. Pick "I'm not sure" instead of guessing; it gives a better answer. Takes about 5
     minutes, and nothing is saved or sent anywhere.
   </p>
+  <div class="card mt-8 flex flex-wrap items-center justify-between gap-4 p-5">
+    <p class="max-w-[40ch]"><strong class="font-semibold">New to all of this?</strong> Skip the quiz. Lesson 1 starts from zero.</p>
+    {lessons[0] && <a href={`/lessons/${lessons[0].id}`} class="btn btn-light">Start with lesson 1</a>}
+  </div>
+  <p class="mt-6 text-sm">The questions get harder as you go. Most beginners answer "I'm not sure" to many of them, and that is fine.</p>
   <hr class="my-10 border-line" />
 
   <form class="placement" data-placement data-first={JSON.stringify(firstOfLevel)}>

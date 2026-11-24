@@ -14,7 +14,7 @@ export interface LessonSummary {
 }
 
 // Reading time for the main lesson: everything except the optional "Going deeper" section.
-export function readingMinutes(body: string): number {
+function readingMinutes(body: string): number {
   const main = body.replace(/<details>[\s\S]*?<\/details>/g, '');
   const words = main.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 180));

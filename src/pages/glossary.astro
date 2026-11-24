@@ -7,6 +7,8 @@ import { extract, glossary, inline, plain } from '../lib/extract';
 
 const lessons = await getLessons();
 const entries = glossary(extract(lessons).terms);
+// Level of the lesson that first teaches each term, so readers can show only their level's words.
+const levelOf = new Map(lessons.map((l) => [l.data.order, l.data.level]));
 const letters = [...new Set(entries.map((e) => e.term[0].toUpperCase()))].filter((c) => /[A-Z]/.test(c));
 const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#');
 ---
@@ -29,6 +31,14 @@ const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#')
       />
     </label>
 
+    <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show terms from">
+      {['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'].map((label, n) => (
+        <button type="button" data-gl-level={n} aria-pressed={n === 0 ? 'true' : 'false'} class="rounded-full border border-line px-3 py-1.5 text-sm hover:bg-white/8 aria-pressed:border-white/60 aria-pressed:bg-white/10">
+          {label}
+        </button>
+      ))}
+    </div>
+
     <nav class="mt-6 flex flex-wrap gap-1" aria-label="Jump to letter">
       {letters.map((c) => <a href={`#letter-${c}`} class="rounded-full px-2.5 py-1 text-sm hover:bg-white/8">{c}</a>)}
     </nav>
@@ -43,8 +53,9 @@ const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#')
             class="scroll-mt-24 border-b border-line py-6"
             id={i === entries.findIndex((x) => letterOf(x.term) === letterOf(e.term)) ? `letter-${letterOf(e.term)}` : undefined}
             data-gl={`${e.term} ${plain(e.def)}`.toLowerCase()}
+            data-gl-lv={levelOf.get(e.order) ?? 0}
           >
-            <dt class="h3">{e.term}</dt>
+            <dt class="h3" set:html={inline(e.term)} />
             <dd class="mt-2 leading-relaxed">
               <span set:html={inline(e.def)} />
               <span class="mt-2 block text-sm">
@@ -80,14 +91,24 @@ const letterOf = (t: string) => (/[A-Z]/i.test(t[0]) ? t[0].toUpperCase() : '#')
   const input = document.querySelector<HTMLInputElement>('[data-gl-filter]')!;
   const items = [...document.querySelectorAll<HTMLElement>('[data-gl]')];
   const empty = document.querySelector<HTMLElement>('[data-gl-empty]')!;
-  input.addEventListener('input', () => {
+  const levelButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-gl-level]')];
+  let level = 0;
+  const apply = () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     for (const item of items) {
-      const hit = words.every((w) => item.dataset.gl!.includes(w));
+      const hit = words.every((w) => item.dataset.gl!.includes(w)) && (level === 0 || item.dataset.glLv === String(level));
       item.hidden = !hit;
       if (hit) shown++;
     }
     empty.hidden = shown > 0;
-  });
+  };
+  input.addEventListener('input', apply);
+  levelButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      level = Number(b.dataset.glLevel);
+      levelButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
 </script>

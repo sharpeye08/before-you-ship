@@ -14,7 +14,7 @@
 // The sky stays near black behind `data-dim` areas so text stays readable.
 
 type RGB = [number, number, number];
-export interface Scene {
+interface Scene {
   gas: number; // amount of gas
   energy: number; // height and speed of the waves
   ripple: number; // rings that spread out from the centre (the hero)
@@ -23,26 +23,19 @@ export interface Scene {
 
 const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as RGB;
 
-// ONE tone ladder for the whole page: black, then grey, then green, then near white.
-// Faint gas is grey; only the brightest gas turns green. Because there is one ladder and one gas
-// field, there are no separate colour layers to blend: the colour follows the brightness.
-const LADDER = ['#050506', '#0b0c0d', '#121414', '#1a1f1d', '#22312a', '#2c4d3d', '#4f9772', '#dff7ea'].map(hex);
-
-// Optional "nebula" colours (preview), modelled on the user's reference nebula photo. The same gas field
-// is drawn with three tone sets that mix smoothly across space at the same brightness step.
-// The default palette above is unchanged.
+// The sky's colours: one gas field drawn with three tone sets (8 steps each, dark to light) that mix
+// smoothly across space at the same brightness step, so the hues flow into each other.
 // Tones picked from the reference nebula: deep navy space, magenta and rose cloud crests, lavender-blue
 // haze that brightens to a cyan-white core, crimson in the dense clouds, and white-blue stars.
 const NEBULA_A = ['#070818', '#170a26', '#2c0d36', '#4a1244', '#7a1a5c', '#b52a78', '#ec5aa8', '#ffd6ec'].map(hex);
 const NEBULA_B = ['#070818', '#0d1230', '#18204e', '#283877', '#3f5aa6', '#6d87cf', '#a9c7ef', '#ecf8ff'].map(hex);
 const NEBULA_C = ['#070818', '#14061a', '#280a24', '#420e30', '#6a1238', '#9c1d4a', '#d64a7c', '#ffd2e0'].map(hex);
-const GOLD = ['#070818', '#121530', '#232a55', '#3c4683', '#6672b3', '#9fa9dc', '#d6defa', '#ffffff'].map(hex);
-export type Palette = 'default' | 'nebula';
+const STARS = ['#070818', '#121530', '#232a55', '#3c4683', '#6672b3', '#9fa9dc', '#d6defa', '#ffffff'].map(hex);
 
 // Scenes only change how much gas there is and how it moves, never the colours.
 const calm = { gas: 0.5, energy: 0.4, ripple: 0, stars: 0.9 };
 const open = { gas: 0.66, energy: 0.6, ripple: 0, stars: 1 };
-export const SCENES: Record<string, Scene> = {
+const SCENES: Record<string, Scene> = {
   hero: { gas: 0.6, energy: 0.45, ripple: 1, stars: 1 },
   why: open,
   path: open,
@@ -74,9 +67,9 @@ uniform vec3 uReveal;        // intro mask: centre x, y (cells), radius (cells);
 uniform vec4 uDims[8];       // text areas in cells: left, top, right, bottom
 uniform int uNDims;
 uniform vec3 uLadder[8];
-uniform vec3 uLadderB[8];     // second tone set (nebula palette only)
-uniform vec3 uLadderC[8];     // third tone set (nebula palette only)
-uniform vec3 uGold[8];        // star tones (nebula palette only: white-blue)
+uniform vec3 uLadderB[8];     // second tone set: lavender-blue haze to cyan-white
+uniform vec3 uLadderC[8];     // third tone set: crimson in dense clouds
+uniform vec3 uGold[8];        // star tones: white-blue
 uniform vec4 uMix;           // weight of set B, weight of set C, gold stars (0/1), gas boost
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -175,7 +168,7 @@ void main(){
   float b = bayer4(cell);
   v = clamp(v, 0.0, 7.0);
   int idx = min(int(floor(v)) + (fract(v) > b ? 1 : 0), 7);
-  // Colour: with the nebula palette, three tone sets mix smoothly across space at the same step,
+  // Colour: three tone sets mix smoothly across space at the same step,
   // so the hues flow into each other (no layers). Stars that outshine the gas use the star tones.
   // Thin haze leans lavender-blue, dense bright clouds lean magenta (as in the reference photo).
   float mB = uMix.x * max(smoothstep(0.5, 0.78, fbm(q * 0.6 + w * 0.9 + vec2(2.7, t * 0.008))), 1.0 - smoothstep(0.08, 0.42, gas));
@@ -185,10 +178,9 @@ void main(){
   o = vec4(col, 1.0);
 }`;
 
-export interface SkyOptions {
+interface SkyOptions {
   reducedMotion: boolean;
   ambientFps?: number;
-  palette?: Palette;
 }
 
 export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
@@ -220,13 +212,12 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
     reveal: U('uReveal'), dims: U('uDims'), ndims: U('uNDims'), ladder: U('uLadder'),
     ladderB: U('uLadderB'), ladderC: U('uLadderC'), gold: U('uGold'), mix: U('uMix'),
   };
-  const nebula = opts.palette === 'nebula';
-  gl.uniform3fv(u.ladder, (nebula ? NEBULA_A : LADDER).flat());
-  gl.uniform3fv(u.ladderB, (nebula ? NEBULA_B : LADDER).flat());
-  gl.uniform3fv(u.ladderC, (nebula ? NEBULA_C : LADDER).flat());
-  gl.uniform3fv(u.gold, GOLD.flat());
-  // Default palette: weights 0, no gold stars, no boost, so it renders exactly as before.
-  gl.uniform4f(u.mix, nebula ? 0.8 : 0, nebula ? 0.4 : 0, nebula ? 1 : 0, nebula ? 1.4 : 1);
+  gl.uniform3fv(u.ladder, NEBULA_A.flat());
+  gl.uniform3fv(u.ladderB, NEBULA_B.flat());
+  gl.uniform3fv(u.ladderC, NEBULA_C.flat());
+  gl.uniform3fv(u.gold, STARS.flat());
+  // Weight of the blue set, weight of the crimson set, star tones on, gas brightness.
+  gl.uniform4f(u.mix, 0.8, 0.4, 1, 1.4);
 
   const reduce = opts.reducedMotion;
   const ambient = opts.ambientFps ?? 24;
@@ -312,16 +303,15 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
   let clock = reduce ? 30 : 0;
   let lastSig = '';
   let raf = 0;
-  let running = true;
   const dimBuf = new Float32Array(32);
 
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    if (!running || document.hidden) return;
+    if (document.hidden) return;
     render(now);
   };
 
-  const render = (now: number, force = false) => {
+  const render = (now: number) => {
     const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0;
     lastNow = now;
     if (!reduce) clock += dt;
@@ -350,7 +340,7 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
     const sig = `${sy.toFixed(0)}|${P.ex.toFixed(0)},${P.ey.toFixed(0)},${P.a.toFixed(2)}|${reveal.toFixed(0)}`;
     const changed = sig !== lastSig || dirty;
     const due = !reduce && now - lastRender >= 1000 / ambient - 4;
-    if (!changed && !due && !force) return; // nothing on screen would change: skip this frame
+    if (!changed && !due) return; // nothing on screen would change: skip this frame
     lastSig = sig;
     dirty = false;
     lastRender = now;
@@ -375,10 +365,7 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
     gl.uniform4fv(u.dims, dimBuf);
     gl.uniform1i(u.ndims, nd);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    stats.renders++;
   };
-
-  const stats = { renders: 0 };
   const onResize = () => resize();
   const ro = new ResizeObserver(() => {
     measure();
@@ -395,20 +382,7 @@ export function createSky(canvas: HTMLCanvasElement, opts: SkyOptions) {
   resize();
   raf = requestAnimationFrame(frame);
 
-  // Timing check: draws n frames and waits for the GPU. Returns milliseconds per frame.
-  const bench = (n = 60) => {
-    const px = new Uint8Array(4);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    const t0 = performance.now();
-    for (let i = 0; i < n; i++) render(t0 + i * 16, true);
-    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    return { msPerFrame: (performance.now() - t0) / n, cells: S.gw * S.gh };
-  };
-
   return {
-    stats,
-    bench,
-    pause: (v: boolean) => (running = !v),
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();
