@@ -12,7 +12,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
 ---
 
 <Reading title="All lessons" width="wide" scene="index">
-  <header data-dim class="scrim">
+  <header data-dim >
     <h1 class="text-[clamp(3rem,8vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em]">{lessons.length} lessons.</h1>
     <p class="page-intro max-w-[62ch]">
       {lessons.length} lessons in {levels.length} levels, easiest first. Each one takes about 10–15 minutes. Start at the top,
@@ -38,7 +38,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
 
   {
     levels.map((level) => (
-      <section data-dim class="scrim mt-20 scroll-mt-28" id={`level-${level.n}`} data-level-section>
+      <section data-dim class="mt-20 scroll-mt-28" id={`level-${level.n}`} data-level-section>
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div>
             <h2 class="flex items-center gap-3 text-[1.65rem] leading-tight font-medium tracking-[-0.02em]">

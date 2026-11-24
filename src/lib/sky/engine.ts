@@ -111,13 +111,19 @@ void main(){
 
   float gas = gasAmt * (n * n * 0.5 + waves * 0.75 * (0.55 + 0.45 * energy)) + rippleAmt * ripple * 0.7;
 
-  // Text areas (soft edges, 24 cells wide).
+  // Text areas: the sky itself goes dark around them, in the same dithered cells (no box on top).
+  // Distance to a rounded shape around each text block; fully dark inside, fading over ~48 cells
+  // outside, so text sits in a natural dark patch of space.
   float dimM = 0.0;
   for (int i = 0; i < 8; i++){
     if (i >= uNDims) break;
     vec4 d = uDims[i];
-    vec2 e = min(cell - d.xy, d.zw - cell);
-    dimM = max(dimM, smoothstep(-24.0, 16.0, min(e.x, e.y)));
+    vec2 ctr = 0.5 * (d.xy + d.zw);
+    vec2 hsz = 0.5 * (d.zw - d.xy);
+    float rad = min(28.0, min(hsz.x, hsz.y));
+    vec2 k = abs(cell - ctr) - hsz + rad;
+    float sd = length(max(k, 0.0)) + min(max(k.x, k.y), 0.0) - rad;
+    dimM = max(dimM, 1.0 - smoothstep(-6.0, 48.0, sd));
   }
 
   // Pointer: a soft light that lifts the gas near it.
