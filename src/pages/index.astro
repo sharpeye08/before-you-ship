@@ -90,15 +90,15 @@ const pageTitle = `${SITE.name}: know what you're building`;
 
     <!-- Pill nav, centred (Aria style). -->
     <header class="fixed inset-x-0 top-4 z-50 flex justify-center px-3">
-      <div data-nav-pill class="glass flex w-full max-w-max items-center gap-2 rounded-full py-1.5 pr-1.5 pl-5 max-md:max-w-none max-md:justify-between">
-        <a href="/" class="mr-3 font-semibold tracking-tight whitespace-nowrap">Before you ship</a>
+      <div data-nav-pill class="glass flex w-full max-w-max items-center gap-2 rounded-full p-1.5 max-md:max-w-none max-md:justify-between">
+        <a href="/" class="mr-1 flex h-9 items-center px-4 font-semibold tracking-tight whitespace-nowrap">Before you ship</a>
         <nav aria-label="Sections" class="flex gap-1 max-md:hidden">
           <a href="#path" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">The path</a>
           <a href="#lessons" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">Lessons</a>
           <a href="#tools" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">Tools</a>
           <a href="#faq" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">Questions</a>
         </nav>
-        {first && <a href={`/lessons/${first.slug}`} class="btn btn-light ml-2 h-9 px-4 text-sm">Start learning</a>}
+        {first && <a href={`/lessons/${first.slug}`} class="btn btn-light h-9 px-4 text-sm">Start learning</a>}
       </div>
     </header>
 

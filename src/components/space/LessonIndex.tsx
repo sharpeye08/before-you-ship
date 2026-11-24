@@ -8,7 +8,7 @@ export interface IndexLevel {
   lessons: { slug: string; title: string; order: number; minutes: number }[];
 }
 
-export default function LessonIndex({ levels }: { levels: IndexLevel[] }) {
+export default function LessonIndex({ levels, base = '/lessons' }: { levels: IndexLevel[]; base?: string }) {
   const [active, setActive] = useState(0);
   const lv = levels[active];
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -37,7 +37,7 @@ export default function LessonIndex({ levels }: { levels: IndexLevel[] }) {
       <ol role="tabpanel" className="mt-8 grid gap-x-10 border-t border-line sm:grid-cols-2 lg:grid-cols-3">
         {lv.lessons.map((l) => (
           <li key={l.slug} className="border-b border-line">
-            <a href={`/lessons/${l.slug}`} className="group flex gap-4 py-4 hover:text-ink">
+            <a href={`${base}/${l.slug}`} className="group flex gap-4 py-4 hover:text-ink">
               <span className="w-6 shrink-0 pt-px text-sm tabular-nums">{pad(l.order)}</span>
               <span className="leading-snug">{l.title}</span>
             </a>
