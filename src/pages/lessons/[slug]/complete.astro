@@ -18,7 +18,7 @@ const { lesson, next, all } = Astro.props;
 
 <Reading title={`Completed: ${lesson.title}`}>
   <section class="pt-[6vh] text-center">
-    <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-mint/15 text-mint"><Icon name="check" size={30} /></div>
+    <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-accent/15 text-accent"><Icon name="check" size={30} /></div>
     <p class="font-medium">Lesson {lesson.order} complete</p>
     <h1 class="page-title mt-3">{lesson.title}</h1>
 
@@ -27,7 +27,7 @@ const { lesson, next, all } = Astro.props;
         <span>Your progress</span>
         <span data-count data-all={JSON.stringify(all)}>–</span>
       </div>
-      <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full w-0 bg-mint transition-[width] duration-400" data-fill></div></div>
+      <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full w-0 bg-accent transition-[width] duration-400" data-fill></div></div>
     </div>
 
     <div class="mt-10 flex flex-wrap justify-center gap-3">

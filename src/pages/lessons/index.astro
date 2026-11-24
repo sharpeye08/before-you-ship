@@ -8,7 +8,7 @@ import { getSummaries, groupByLevel } from '../../lib/lessons';
 const lessons = await getSummaries();
 const levels = groupByLevel(lessons);
 // The home page's level colours (shades of the sky's green).
-const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
+const LEVEL_HEX = ['#ffd6ec', '#f5a8d6', '#ec7cc0', '#c47ad8', '#8f8ff0'];
 ---
 
 <Reading title="All lessons" width="wide" scene="index">
@@ -25,7 +25,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
         <span class="tabular-nums" data-overall>0 / {lessons.length}</span>
       </div>
       <div class="h-1 overflow-hidden rounded-full bg-white/10">
-        <div class="h-full w-0 rounded-full bg-mint transition-[width] duration-500" data-overall-fill></div>
+        <div class="h-full w-0 rounded-full bg-accent transition-[width] duration-500" data-overall-fill></div>
       </div>
     </div>
 
@@ -61,7 +61,7 @@ const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
             {level.lessons.map((l) => (
               <li class="border-b border-line" data-search={`${l.title} ${l.concepts.join(' ')} ${l.levelName}`}>
                 <a class="group flex items-center gap-4 px-1 py-4" href={`/lessons/${l.slug}`} data-row={l.slug}>
-                  <span class="grid size-8 flex-none place-items-center rounded-full border border-line text-sm font-semibold tabular-nums group-[.is-done]:border-mint group-[.is-done]:bg-mint group-[.is-done]:text-[#0b0b0b]">
+                  <span class="grid size-8 flex-none place-items-center rounded-full border border-line text-sm font-semibold tabular-nums group-[.is-done]:border-accent group-[.is-done]:bg-accent group-[.is-done]:text-[#0b0b0b]">
                     <span class="group-[.is-done]:hidden">{l.order}</span>
                     <span class="hidden group-[.is-done]:block">
                       <Icon name="check" size={16} />

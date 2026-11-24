@@ -18,7 +18,7 @@ const first = lessons[0];
 const hours = Math.round(lessons.reduce((sum, l) => sum + l.minutes, 0) / 60);
 const repoUrl = `https://github.com/${SITE.githubRepo}`;
 const LEVEL_TONES = ['var(--color-l1)', 'var(--color-l2)', 'var(--color-l3)', 'var(--color-l4)', 'var(--color-l5)'];
-const LEVEL_HEX = ['#dff7ea', '#b5ebcd', '#86dcae', '#5fc290', '#4f9772'];
+const LEVEL_HEX = ['#ffd6ec', '#f5a8d6', '#ec7cc0', '#c47ad8', '#8f8ff0'];
 
 // The lesson shown in "A lesson": its title, its first paragraphs and its real quiz.
 // Lesson 1 as the sample: its words are all beginner words (no code, no jargon).
@@ -130,7 +130,7 @@ const pageTitle = `${SITE.name}: know what you're building`;
       <section data-sky="why" class="flex min-h-[90svh] items-center justify-center px-5 py-28 text-center" aria-labelledby="why-title">
         <div data-dim class="reveal max-w-5xl">
           <h2 id="why-title" class="h2">
-            Your AI writes the code.<br /><span class="text-mint">You still ship it.</span>
+            Your AI writes the code.<br /><span class="text-accent">You still ship it.</span>
           </h2>
           <p class="mx-auto mt-8 max-w-[52ch] text-lg leading-relaxed">
             AI tools write code fast. They do not know your users, your costs or your risks. These lessons show you what to check before real people use your app.
@@ -241,7 +241,7 @@ const pageTitle = `${SITE.name}: know what you're building`;
       <section data-sky="promise" class="flex min-h-[90svh] flex-col justify-center px-5 py-28 md:px-10" aria-labelledby="promise-title">
         <div class="mx-auto w-full max-w-[1200px]">
           <h2 data-dim id="promise-title" class="reveal text-center h2">
-            Free. No login.<br /><span class="text-mint">Nothing to install.</span>
+            Free. No login.<br /><span class="text-accent">Nothing to install.</span>
           </h2>
           <div data-dim class="reveal mt-16 grid gap-8 md:grid-cols-3">
             <div class="border-t border-line pt-5">

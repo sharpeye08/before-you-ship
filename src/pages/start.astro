@@ -140,7 +140,7 @@ const firstOfLevel = Object.fromEntries(
       const s = score[lv.n] ?? { right: 0, total: 0 };
       const pct = s.total ? (s.right / s.total) * 100 : 0;
       return `<div><div class="mb-2 flex justify-between text-sm"><span>Level ${lv.n} · ${esc(lv.name)}</span><span>${s.right} / ${s.total}</span></div>
-        <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full bg-mint" style="width:${pct}%"></div></div></div>`;
+        <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full bg-accent" style="width:${pct}%"></div></div></div>`;
     }).join('');
 
     const headline = startLevel

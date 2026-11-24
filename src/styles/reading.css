@@ -1,6 +1,6 @@
 /* Lesson page (/lessons/<slug>). Loaded after space.css, which brings Tailwind and the theme. */
 
-/* Colours the shared quiz component expects, in this page's palette (white text, one green accent). */
+/* Colours the shared quiz component expects, in this page's palette (white text, one pink accent). */
 .reading-page {
   --text: #ffffff;
   --text-soft: #ffffff;
@@ -8,8 +8,8 @@
   --border: rgb(255 255 255 / 0.3);
   --row: rgb(255 255 255 / 0.04);
   --glass-hover: rgb(255 255 255 / 0.08);
-  --good: #86dcae;
-  --good-soft: rgb(134 220 174 / 0.14);
+  --good: #9fdcff;
+  --good-soft: rgb(159 220 255 / 0.14);
   --accent: #f2797b;
   --accent-soft: rgb(242 121 123 / 0.14);
   --radius-sm: 12px;
@@ -92,7 +92,7 @@
   padding-left: 0.2em;
 }
 .prose-read li::marker {
-  color: #86dcae;
+  color: #ec7cc0;
 }
 .prose-read :not(pre) > code {
   overflow-wrap: anywhere;
@@ -148,7 +148,7 @@
   margin-bottom: 0;
 }
 .prose-read blockquote.callout-short {
-  border-left-color: #86dcae;
+  border-left-color: #ec7cc0;
 }
 
 /* Tables fit the column: cell text wraps instead of the table scrolling sideways. */
@@ -216,7 +216,7 @@
   background: #ffffff;
 }
 .toc-link.is-current {
-  color: #86dcae;
+  color: #ec7cc0;
 }
 
 /* Shared pieces for every page on the Reading layout. */

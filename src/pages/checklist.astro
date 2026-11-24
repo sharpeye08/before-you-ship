@@ -41,7 +41,7 @@ const promptText =
     </p>
     <div class="mt-8 max-w-[680px]">
       <div class="mb-2 flex items-center justify-between text-sm"><span>Checked</span><span data-count>0 / {total}</span></div>
-      <div class="h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full w-0 rounded-full bg-mint transition-[width] duration-300" data-fill></div></div>
+      <div class="h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full w-0 rounded-full bg-accent transition-[width] duration-300" data-fill></div></div>
     </div>
     <div class="mt-8 flex flex-wrap gap-3">
       <button type="button" class="btn btn-light" data-copy-prompt><Icon name="copy" size={18} /> <span>Copy as a prompt for your AI</span></button>
@@ -65,7 +65,7 @@ const promptText =
               {l.items.map((f, i) => (
                 <li>
                   <label class="card flex cursor-pointer items-start gap-3 px-4 py-3 leading-relaxed hover:bg-white/6">
-                    <input type="checkbox" class="mt-1 size-4 flex-none accent-mint" data-check={`${f.slug}#${i}`} />
+                    <input type="checkbox" class="mt-1 size-4 flex-none accent-accent" data-check={`${f.slug}#${i}`} />
                     <span set:html={inline(f.text)} />
                   </label>
                 </li>
@@ -81,7 +81,7 @@ const promptText =
 <style>
   .checks input:checked + span {
     text-decoration: line-through;
-    text-decoration-color: #86dcae;
+    text-decoration-color: #ec7cc0;
   }
   .checks :global(code) {
     font-size: 0.88em;

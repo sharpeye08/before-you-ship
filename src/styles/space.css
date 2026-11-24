@@ -4,17 +4,17 @@
 
 @theme {
   --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  /* Text is white. Lines and borders are faint white. The one accent is the sky's green. */
+  /* Text is white. Lines and borders are faint white. The one accent is the nebula's pink. */
   --color-ink: #ffffff;
-  --color-mint: #86dcae;
+  --color-accent: #ec7cc0;
   --color-line: rgb(255 255 255 / 0.14);
   --color-ground: #070818;
-  /* One shade of green per level, from the sky's tone ladder. */
-  --color-l1: #dff7ea;
-  --color-l2: #b5ebcd;
-  --color-l3: #86dcae;
-  --color-l4: #5fc290;
-  --color-l5: #4f9772;
+  /* One colour per level, from the nebula: pink to violet to lavender. */
+  --color-l1: #ffd6ec;
+  --color-l2: #f5a8d6;
+  --color-l3: #ec7cc0;
+  --color-l4: #c47ad8;
+  --color-l5: #8f8ff0;
 }
 
 @layer base {
@@ -34,7 +34,7 @@
     overflow-x: clip;
   }
   ::selection {
-    background: rgb(134 220 174 / 0.35);
+    background: rgb(236 124 192 / 0.35);
   }
   :focus-visible {
     outline: 2px solid var(--color-l2);
@@ -87,7 +87,7 @@
     color: #0a0a0b;
   }
   .btn-light:hover {
-    box-shadow: 0 0 0 5px rgb(134 220 174 / 0.25);
+    box-shadow: 0 0 0 5px rgb(236 124 192 / 0.25);
   }
   .btn-ghost {
     border: 1px solid rgb(255 255 255 / 0.24);
