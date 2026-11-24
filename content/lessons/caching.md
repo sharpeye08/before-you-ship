@@ -1,7 +1,7 @@
 ---
 title: "Fast, but showing yesterday's data"
 slug: caching
-order: 53
+order: 55
 level: 4
 levelName: Reliability & scale
 concepts: [Caching, Cache hit and miss, Browser cache, CDN cache, Server cache, Cache-Control, Cache invalidation, Stale data, Shared vs private caches, Redis]
@@ -276,6 +276,8 @@ With few users, a cache is a nice extra. With many users, your database may only
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Read your headers.** Open your live app, then open developer tools (F12 on Windows, Cmd+Option+I on Mac).
 2. Click the **Network** tab and reload the page.

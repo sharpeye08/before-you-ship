@@ -1,7 +1,7 @@
 ---
 title: "The AI suggested a package that didn't exist. Then someone made it"
 slug: dangerous-packages
-order: 31
+order: 33
 level: 2
 levelName: Builder
 concepts: [Supply chain attacks, Typosquatting, Hallucinated packages, Slopsquatting, Install scripts, npm audit, Checking a package]
@@ -247,6 +247,8 @@ There is a trade-off. A few packages need their install scripts to work. If some
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Run `npm audit`** in your project folder. Read the result. For each problem, ask your AI if it affects your app. Ask how to fix it without `--force`.
 2. **Check every package in your `package.json`.** For each name under `dependencies`, open its npmjs.com page. Is it the package that you think it is? Do you still use it? If not, remove it with `npm uninstall <name>`.

@@ -1,7 +1,7 @@
 ---
 title: "When everything calls everything, everything breaks"
 slug: event-driven-architecture
-order: 61
+order: 63
 level: 5
 levelName: Systems & architecture
 concepts: [Events, Direct calls vs events, Message brokers, Publish/subscribe, Queues, Eventual consistency, At-least-once delivery, Idempotent consumers]
@@ -264,6 +264,8 @@ If you have **one codebase and one database**, you probably don't need a message
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Do these tests in staging (a test copy of your app).
 

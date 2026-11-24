@@ -1,7 +1,7 @@
 ---
 title: "Fast in the US, painfully slow in India"
 slug: latency-and-cdns
-order: 56
+order: 58
 level: 4
 levelName: Reliability & scale
 concepts: [Latency, Bandwidth, Round trips, CDNs, Regions, Server and database in the same region]
@@ -278,6 +278,8 @@ The same idea works in the browser. Do not make three API calls in a row. Make o
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Find your two regions.** In Vercel, open your project's **Settings → Functions** and find the function region. In your database dashboard (in Supabase, the project settings), find the database region. If they are different, that is your first fix.
 2. **See where a request ran.** On Vercel, open developer tools and click the **Network** tab. Reload, then click a request to one of your API routes. The `x-vercel-id` response header lists the Vercel regions that the request passed through. This list includes the region where the function ran.

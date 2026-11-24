@@ -1,7 +1,7 @@
 ---
 title: "What the padlock icon really protects, and what it doesn't"
 slug: https-and-certificates
-order: 26
+order: 28
 level: 2
 levelName: Builder
 concepts: [HTTPS, TLS, Certificates, Certificate authorities, Let's Encrypt, Mixed content]
@@ -292,6 +292,8 @@ HSTS is powerful. **Turn on HSTS only when every subdomain has working HTTPS.** 
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 **1. Read your certificate (2 minutes).**
 

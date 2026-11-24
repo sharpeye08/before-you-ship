@@ -43,14 +43,14 @@ quiz:
         correct: true
     explanation: "Many places keep a cache of DNS answers. A change reaches everyone only after the old remembered answers expire. That's why DNS changes can take minutes or hours to reach everyone."
 
-  - question: "You look up a made-up name on dns.google and get \"Status\": 3 with no \"Answer\". What does it mean?"
+  - question: "You rent a domain name for your app. The name exists, but nobody added a DNS record for it. Visitors see \"This site can't be reached\". Will a new version of your app's code fix it?"
     options:
-      - text: "The website's server is broken"
-      - text: "DNS says that name does not exist, so there is no IP address for it"
+      - text: "Yes, because every error comes from the code"
+      - text: "No. DNS has no address to give back, so someone must add a record that points the name to the server"
         correct: true
-      - text: "Someone deleted the page at that address"
-      - text: "Your internet connection is off"
-    explanation: "Status 3 is the DNS answer called NXDOMAIN, short for \"non-existent domain\". The browser never contacted the website's server, because there was no address to contact."
+      - text: "Yes, if the new version loads faster"
+      - text: "No, because a domain name can never point to an app"
+    explanation: "Without a record, DNS has no IP address for the name, so the browser never reaches any server. The problem is in the DNS records, not in the code. Add the record, and the name works."
 
   - question: "Which of these is a real-looking IP address?"
     options:

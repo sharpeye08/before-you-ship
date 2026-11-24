@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-labelledby="t d">
+  <title id="t">Change your app one prompt at a time</title>
+  <desc id="d">You ask for one change. The AI changes the files. You check the preview. If the change works, you ask for the next change, and the loop starts again. If something broke, you tell the AI what you see, or you go back to an earlier version.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#cfcfcf"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#e5484d"/>
+    </marker>
+  </defs>
+  <rect width="720" height="320" rx="16" fill="#141414"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <!-- Step 1 -->
+    <rect x="40" y="60" width="190" height="90" rx="10" fill="#f2c94c"/>
+    <text x="135" y="100" font-size="15" font-weight="600" fill="#111111" text-anchor="middle">Ask for one change</text>
+    <text x="135" y="122" font-size="12" fill="#111111" text-anchor="middle">"Add a heart button."</text>
+
+    <!-- Step 2 -->
+    <rect x="265" y="60" width="190" height="90" rx="10" fill="#1f1f1f" stroke="#3a3a3a" stroke-width="1.5"/>
+    <text x="360" y="100" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">AI changes files</text>
+    <text x="360" y="122" font-size="12" fill="#a0a0a0" text-anchor="middle">a few lines, not all</text>
+
+    <!-- Step 3 -->
+    <rect x="490" y="60" width="190" height="90" rx="10" fill="#1f9d6b"/>
+    <text x="585" y="100" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">Check the preview</text>
+    <text x="585" y="122" font-size="12" fill="#e6f6ef" text-anchor="middle">click, type, reload</text>
+
+    <!-- Arrows between steps -->
+    <line x1="232" y1="105" x2="259" y2="105" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="457" y1="105" x2="484" y2="105" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Loop back: it works -->
+    <path d="M 530 152 V 192 H 135 V 158" fill="none" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="332" y="214" font-size="12" fill="#1f9d6b" text-anchor="middle">It works? Ask for the next change.</text>
+
+    <!-- It broke -->
+    <line x1="625" y1="152" x2="625" y2="232" stroke="#e5484d" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow-red)"/>
+    <rect x="300" y="238" width="380" height="60" rx="10" fill="#f08a4b"/>
+    <text x="320" y="263" font-size="15" font-weight="600" fill="#111111">Something broke?</text>
+    <text x="320" y="283" font-size="12" fill="#111111">Tell the AI what you see, or go back to an earlier version.</text>
+  </g>
+</svg>

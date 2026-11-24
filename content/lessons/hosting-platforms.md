@@ -1,7 +1,7 @@
 ---
 title: "From your laptop to a real website in one push"
 slug: hosting-platforms
-order: 16
+order: 17
 level: 1
 levelName: Foundations
 concepts: [Hosting platforms, Deploys from GitHub, Builds, CDNs, Serverless functions, Preview links]

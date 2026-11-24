@@ -1,7 +1,7 @@
 ---
 title: "The profile picture that ran code on your site"
 slug: file-uploads
-order: 30
+order: 32
 level: 2
 levelName: Builder
 concepts: [File uploads, File size limits, File type checks, Magic bytes, Object storage, Separate domain for user content, Signed URLs]
@@ -265,6 +265,8 @@ But a direct upload also skips the checks in Rules 1–3. So ask your AI how to 
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Use a test account on your own app.
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-labelledby="t d">
+  <title id="t">From a prompt to a running app</title>
+  <desc id="d">You type a prompt that describes the class wall. The AI tool writes the code. The code goes into a project: one folder with files such as index.html, style.css, script.js and server.js. The tool then runs the project, and you see the app in the preview, where you can try it.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#cfcfcf"/>
+    </marker>
+  </defs>
+  <rect width="720" height="320" rx="16" fill="#141414"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <!-- 1. Prompt -->
+    <text x="95" y="44" font-size="12" fill="#a0a0a0" text-anchor="middle">1. YOU WRITE</text>
+    <rect x="30" y="58" width="130" height="150" rx="10" fill="#f2c94c"/>
+    <text x="95" y="100" font-size="15" font-weight="600" fill="#111111" text-anchor="middle">Your prompt</text>
+    <text x="95" y="132" font-size="12" fill="#111111" text-anchor="middle">"Make a class</text>
+    <text x="95" y="150" font-size="12" fill="#111111" text-anchor="middle">wall where</text>
+    <text x="95" y="168" font-size="12" fill="#111111" text-anchor="middle">classmates post</text>
+    <text x="95" y="186" font-size="12" fill="#111111" text-anchor="middle">messages."</text>
+
+    <!-- 2. AI tool -->
+    <text x="268" y="44" font-size="12" fill="#a0a0a0" text-anchor="middle">2. THE AI TYPES</text>
+    <rect x="203" y="58" width="130" height="150" rx="10" fill="#1f1f1f" stroke="#3a3a3a" stroke-width="1.5"/>
+    <text x="268" y="122" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">AI tool</text>
+    <text x="268" y="146" font-size="12" fill="#a0a0a0" text-anchor="middle">writes the code</text>
+
+    <!-- 3. Project -->
+    <text x="441" y="44" font-size="12" fill="#a0a0a0" text-anchor="middle">3. A PROJECT</text>
+    <rect x="376" y="58" width="130" height="150" rx="10" fill="#4f6bd8"/>
+    <text x="441" y="88" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">Project files</text>
+    <text x="441" y="116" font-size="12" fill="#e8ecff" text-anchor="middle">index.html</text>
+    <text x="441" y="136" font-size="12" fill="#e8ecff" text-anchor="middle">style.css</text>
+    <text x="441" y="156" font-size="12" fill="#e8ecff" text-anchor="middle">script.js</text>
+    <text x="441" y="176" font-size="12" fill="#e8ecff" text-anchor="middle">server.js</text>
+    <text x="441" y="196" font-size="12" fill="#e8ecff" text-anchor="middle">(one folder)</text>
+
+    <!-- 4. Preview -->
+    <text x="623" y="44" font-size="12" fill="#a0a0a0" text-anchor="middle">4. YOU TRY IT</text>
+    <rect x="558" y="58" width="130" height="150" rx="10" fill="#1f9d6b"/>
+    <text x="623" y="122" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">Preview</text>
+    <text x="623" y="146" font-size="12" fill="#e6f6ef" text-anchor="middle">the app runs</text>
+
+    <!-- Arrows -->
+    <line x1="162" y1="133" x2="197" y2="133" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="335" y1="133" x2="370" y2="133" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="508" y1="133" x2="552" y2="133" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Note -->
+    <rect x="30" y="232" width="658" height="62" rx="10" fill="#1f1f1f" stroke="#3a3a3a" stroke-width="1.5"/>
+    <text x="50" y="258" font-size="15" fill="#f2f2f2">You decide what to build and you check the result.</text>
+    <text x="50" y="278" font-size="12" fill="#a0a0a0">The AI does the typing. In an app builder, all four steps happen in one browser tab.</text>
+  </g>
+</svg>

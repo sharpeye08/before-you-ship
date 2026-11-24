@@ -1,7 +1,7 @@
 ---
 title: "How does a rate limiter count to 100?"
 slug: rate-limiting-algorithms
-order: 55
+order: 57
 level: 4
 levelName: Reliability & scale
 concepts: [Fixed window, Window boundary bursts, Sliding window log, Sliding window counter, Token bucket, Leaky bucket, Shared counters in Redis, Atomic operations, RateLimit headers]
@@ -314,6 +314,8 @@ Many apps fail open for normal endpoints (the addresses that your API answers on
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Only test your own apps, on your laptop or a private test copy.
 

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" role="img" aria-labelledby="t d">
+  <title id="t">The parts of an Express route</title>
+  <desc id="d">The first line of a route, app.post("/api/messages", async (req, res) =&gt; { ... }), split into five parts. app.post means: when a POST request arrives. "/api/messages" is the address. async means the function waits for slow work. req is the request that came in, and res is the response you send back. The arrow function is the handler: the steps to run. Express calls this callback each time a request arrives at the address.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#cfcfcf"/>
+    </marker>
+  </defs>
+  <rect width="720" height="340" rx="16" fill="#141414"/>
+  <g font-family="Inter, system-ui, sans-serif">
+    <text x="40" y="44" font-size="12" fill="#a0a0a0">THE FIRST LINE OF A ROUTE</text>
+
+    <!-- Code parts -->
+    <rect x="40" y="62" width="110" height="52" rx="10" fill="#4f6bd8"/>
+    <text x="95" y="94" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">app.post</text>
+
+    <rect x="160" y="62" width="160" height="52" rx="10" fill="#1f9d6b"/>
+    <text x="240" y="94" font-size="15" font-weight="600" fill="#f2f2f2" text-anchor="middle">"/api/messages"</text>
+
+    <rect x="330" y="62" width="80" height="52" rx="10" fill="#f2c94c"/>
+    <text x="370" y="94" font-size="15" font-weight="600" fill="#111111" text-anchor="middle">async</text>
+
+    <rect x="420" y="62" width="130" height="52" rx="10" fill="#e98da4"/>
+    <text x="485" y="94" font-size="15" font-weight="600" fill="#111111" text-anchor="middle">(req, res)</text>
+
+    <rect x="560" y="62" width="120" height="52" rx="10" fill="#f08a4b"/>
+    <text x="620" y="94" font-size="15" font-weight="600" fill="#111111" text-anchor="middle">=&gt; { ... }</text>
+
+    <!-- Arrows down -->
+    <line x1="95" y1="118" x2="95" y2="150" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="240" y1="118" x2="240" y2="150" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="370" y1="118" x2="370" y2="150" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="485" y1="118" x2="485" y2="150" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="620" y1="118" x2="620" y2="150" stroke="#cfcfcf" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- Meanings -->
+    <text x="95" y="176" font-size="15" fill="#f2f2f2" text-anchor="middle">When a POST</text>
+    <text x="95" y="196" font-size="12" fill="#a0a0a0" text-anchor="middle">request arrives</text>
+
+    <text x="240" y="176" font-size="15" fill="#f2f2f2" text-anchor="middle">At this address</text>
+    <text x="240" y="196" font-size="12" fill="#a0a0a0" text-anchor="middle">(the endpoint)</text>
+
+    <text x="370" y="176" font-size="15" fill="#f2f2f2" text-anchor="middle">Waits for</text>
+    <text x="370" y="196" font-size="12" fill="#a0a0a0" text-anchor="middle">slow work</text>
+
+    <text x="485" y="176" font-size="15" fill="#f2f2f2" text-anchor="middle">req: request</text>
+    <text x="485" y="196" font-size="15" fill="#f2f2f2" text-anchor="middle">res: response</text>
+
+    <text x="620" y="176" font-size="15" fill="#f2f2f2" text-anchor="middle">The handler</text>
+    <text x="620" y="196" font-size="12" fill="#a0a0a0" text-anchor="middle">(the steps to run)</text>
+
+    <!-- Note -->
+    <rect x="40" y="232" width="640" height="76" rx="10" fill="#1f1f1f" stroke="#3a3a3a" stroke-width="1.5"/>
+    <text x="60" y="262" font-size="15" fill="#f2f2f2">The arrow function is a callback.</text>
+    <text x="60" y="286" font-size="12" fill="#a0a0a0">Express calls it each time a request arrives at the address. req is what came in. res is your answer.</text>
+  </g>
+</svg>

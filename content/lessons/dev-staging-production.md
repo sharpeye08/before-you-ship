@@ -1,7 +1,7 @@
 ---
 title: "Why you should never test on your real users"
 slug: dev-staging-production
-order: 35
+order: 37
 level: 3
 levelName: Shipping
 concepts: [Environments, Development, Staging, Production, Test data, Preview deployments]
@@ -264,6 +264,8 @@ Changes go from development, to staging (or a preview), to production. They neve
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 This takes ten minutes, and you need no new tools.
 

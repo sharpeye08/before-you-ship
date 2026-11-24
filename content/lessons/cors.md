@@ -1,7 +1,7 @@
 ---
 title: "\"Blocked by CORS policy\": why the browser said no"
 slug: cors
-order: 25
+order: 27
 level: 2
 levelName: Builder
 concepts: [Origin, Same-origin policy, CORS, Preflight requests, Credentials]
@@ -322,6 +322,8 @@ Also follow these rules:
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 **1. See CORS in action (2 minutes, Chrome).**
 

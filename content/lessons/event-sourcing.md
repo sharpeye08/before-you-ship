@@ -1,7 +1,7 @@
 ---
 title: "What if your database remembered everything that ever happened?"
 slug: event-sourcing
-order: 64
+order: 66
 level: 5
 levelName: Systems & architecture
 concepts: [Event sourcing, Event store, Replaying events, Projections, CQRS, Event versioning]

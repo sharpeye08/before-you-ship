@@ -1,7 +1,7 @@
 ---
 title: "Sign-up takes 10 seconds because of one email"
 slug: background-jobs
-order: 40
+order: 42
 level: 3
 levelName: Shipping
 concepts: [Background jobs, Queues, Workers, Function time limits, Retries, At-least-once delivery, Job status]
@@ -279,6 +279,8 @@ Features and limits change often. Read the current docs before you choose.
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Time your slowest routes.** Open developer tools and click the **Network** tab. Then sign up, upload a file or use an AI feature. Look at the **Time** column. Examine each request that takes more than a second.
 2. **List what each slow route waits for.** For each call, decide: does the user need the result before the next screen? Ask your AI: *"For this route, list every call to another service and how long each might take."*

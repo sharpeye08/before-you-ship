@@ -1,7 +1,7 @@
 ---
 title: "Two transactions, one wrong answer"
 slug: isolation-levels
-order: 48
+order: 50
 level: 4
 levelName: Reliability & scale
 concepts: [Isolation levels, Dirty reads, Non-repeatable reads, Phantom reads, Lost updates, Write skew, Serializable, Serialization failures]
@@ -286,6 +286,8 @@ Both tools cost more when more transactions use the *same* data at the same time
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Do not test this on production (the live app). Use your staging (test) database.
 

@@ -1,7 +1,7 @@
 ---
 title: "One page, 500 database queries"
 slug: n-plus-one-queries
-order: 45
+order: 47
 level: 4
 levelName: Reliability & scale
 concepts: [N+1 queries, Round trips, Eager loading with include, Batching, DataLoader]
@@ -302,6 +302,8 @@ The batched queries search by `author_id` or `recipe_id`. On a big table, those 
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Turn on query logging** in development, as shown above. Or ask your AI how to do it for your ORM.
 2. **Load each important page once** and count the queries. Check the homepage, dashboards, and any list or feed.

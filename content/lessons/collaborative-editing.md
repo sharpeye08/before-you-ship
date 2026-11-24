@@ -1,7 +1,7 @@
 ---
 title: "Two people typed in the same document at once. Who wins?"
 slug: collaborative-editing
-order: 65
+order: 67
 level: 5
 levelName: Systems & architecture
 concepts: [Last write wins, Operational transformation (OT), CRDTs, Convergence, Offline editing, Yjs and Automerge]

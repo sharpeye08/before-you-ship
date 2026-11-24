@@ -1,7 +1,7 @@
 ---
 title: "One slow service took your whole app down"
 slug: circuit-breakers
-order: 60
+order: 62
 level: 5
 levelName: Systems & architecture
 concepts: [Cascading failures, Timeouts, Circuit breaker, Closed open and half-open states, Fallbacks, Graceful degradation, Bulkheads]
@@ -258,6 +258,8 @@ A circuit breaker and a bulkhead work together. While the breaker is still close
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Do this in **staging** (a copy of your app for tests). Never do it against real users or a real outside service.
 

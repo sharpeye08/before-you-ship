@@ -1,7 +1,7 @@
 ---
 title: "It works on my laptop. Why can't my friend open it?"
 slug: localhost-vs-production
-order: 10
+order: 11
 level: 1
 levelName: Foundations
 concepts: [Localhost, Hosting, Deploying, Domains]

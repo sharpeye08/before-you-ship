@@ -1,7 +1,7 @@
 ---
 title: "Two tasks waiting for each other forever"
 slug: locks-and-deadlocks
-order: 51
+order: 53
 level: 4
 levelName: Reliability & scale
 concepts: [Locks, Mutex, Semaphore, Deadlock, Lock ordering, Lock timeouts, Database deadlocks]

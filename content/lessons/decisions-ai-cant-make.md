@@ -1,7 +1,7 @@
 ---
 title: "The decisions your AI can't make for you"
 slug: decisions-ai-cant-make
-order: 66
+order: 68
 level: 5
 levelName: Systems & architecture
 concepts: [Architecture trade-offs, Build vs buy, Data criticality, Availability and downtime budgets, RTO and RPO, Monolith vs microservices, Reversible decisions, Decision records]

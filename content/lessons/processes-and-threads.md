@@ -1,7 +1,7 @@
 ---
 title: "How one server handles thousands of users at once"
 slug: processes-and-threads
-order: 50
+order: 52
 level: 4
 levelName: Reliability & scale
 concepts: [Processes vs threads, Concurrency vs parallelism, CPU cores, Shared memory, Thread pool, Worker threads, Cluster, Instances]
@@ -246,6 +246,8 @@ If no row comes back, the item was already sold out. The database runs this as o
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 **1. Count your cores.** In a terminal (the text window where you type commands), run:
 

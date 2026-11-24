@@ -1,7 +1,7 @@
 ---
 title: "One company went down, and a big chunk of the internet went with it"
 slug: cloudflare
-order: 27
+order: 29
 level: 2
 levelName: Builder
 concepts: [Reverse proxy, Origin server, DNS, CDN, DDoS protection, Web application firewall, SSL/TLS modes, Workers, Pages, R2]
@@ -243,6 +243,8 @@ For most small apps, Cloudflare is far more reliable than anything that you woul
 ---
 
 ## Test your own site
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 **1. Is the guard on duty?**
 

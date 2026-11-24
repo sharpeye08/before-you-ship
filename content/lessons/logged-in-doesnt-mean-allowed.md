@@ -1,7 +1,7 @@
 ---
 title: "Change one number in the URL, see everyone's invoices"
 slug: logged-in-doesnt-mean-allowed
-order: 21
+order: 23
 level: 2
 levelName: Builder
 concepts: [Authentication, Authorization, IDOR, Mass assignment]
@@ -273,6 +273,8 @@ When your app grows, keep your rules in **one place**. Do not copy them into eve
 ---
 
 ## Test your own app in 5 minutes
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 You do not need any security tools. You need two accounts.
 

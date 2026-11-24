@@ -1,7 +1,7 @@
 ---
 title: "You woke up to a $10,000 cloud bill. What happened?"
 slug: surprise-cloud-bill
-order: 42
+order: 44
 level: 3
 levelName: Shipping
 concepts: [Usage-based pricing, AI API costs, Tokens, Bandwidth and egress, Budget alerts, Spending limits, Protecting expensive endpoints]
@@ -259,6 +259,8 @@ For bandwidth:
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Find every meter.** List every service that your app uses. For each service, open its usage or billing page and find what it charges for.
 2. **Set alerts and limits today.** On each service, set an alert at a small amount. Where possible, also set a hard limit. This takes ten minutes.

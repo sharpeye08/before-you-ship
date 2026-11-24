@@ -1,7 +1,7 @@
 ---
 title: "The AI broke your working app. Here's your undo button"
 slug: git-as-an-undo-button
-order: 13
+order: 14
 level: 1
 levelName: Foundations
 concepts: [Git, Repositories, Commits, Branches, GitHub]

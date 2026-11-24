@@ -1,7 +1,7 @@
 ---
 title: "It only breaks in production. How do you find out why?"
 slug: debugging-production
-order: 39
+order: 41
 level: 3
 levelName: Shipping
 concepts: [Debugging method, Reproducing bugs, Reading logs, Narrowing down, git bisect, Hypotheses, Regression tests, Rollbacks]
@@ -292,6 +292,8 @@ AI is very useful inside this method. But it can't replace the method. Give it t
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 Practice before the real emergency. Each drill takes about five minutes.
 

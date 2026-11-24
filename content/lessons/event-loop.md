@@ -1,7 +1,7 @@
 ---
 title: "One slow request froze the whole server"
 slug: event-loop
-order: 49
+order: 51
 level: 4
 levelName: Reliability & scale
 concepts: [Event loop, Single thread, async and await, Blocking the event loop, Worker threads, Offloading to background jobs]

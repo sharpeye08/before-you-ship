@@ -1,7 +1,7 @@
 ---
 title: "The AI fixed one bug and quietly broke three others"
 slug: tests-worth-writing
-order: 36
+order: 38
 level: 3
 levelName: Shipping
 concepts: [Automated tests, Regression, Unit tests, Integration tests, End-to-end tests, Critical paths]
@@ -70,6 +70,7 @@ quiz:
 > - **API route:** an address on your server that your app's pages talk to, like `/api/checkout`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
 > - **npm and package.json:** npm installs packages; `package.json` lists them and the commands your project can run. *([It works on my machine, but not on yours. Blame the packages](/lessons/packages-and-dependencies))*
 > - **Environments:** development, staging and production, each with its own database and keys. *([Why you should never test on your real users](/lessons/dev-staging-production))*
+> - **Reading JavaScript:** `const`, arrow functions (`=>`), `async` and `await`, and `${...}` inside backticks. *([The AI wrote 40 lines of code. Can you read them?](/lessons/reading-javascript))*
 
 ## The fix that cost you a weekend
 
@@ -131,7 +132,7 @@ In plain English:
 - **Lines 3–5:** a test named "no discount code: full price". It calls `calculateTotal` with no code. It **expects** the answer to be 4000 cents.
 - **Lines 6–8:** a second test. With `SAVE10`, the answer must be 3600.
 
-To install Vitest, run `npm install -D vitest`. To run the tests, use `npx vitest run`. Vitest prints each test with a pass or fail mark. If a result is wrong, it shows what it expected and what it got.
+To install Vitest, run `npm install -D vitest` in your project's terminal. `-D` saves it as a **dev dependency**: a package that you need while you build and test, but that your live app does not need. To run the tests, type `npx vitest run`. `npx` runs a command that comes from a package, here Vitest. Vitest prints each test with a pass or fail mark. If a result is wrong, it shows what it expected and what it got.
 
 Imagine that you had this file on Friday. The AI's fix would have made the first test fail. In seconds, Vitest would have told you that it expected 4000 and got 0. You would have known before any customer paid nothing.
 
@@ -155,7 +156,7 @@ Best for: calculations, rules and anything with many cases, like prices, discoun
 
 ### Integration tests: several pieces together
 
-An **integration test** checks that several parts work together, for example an API route and the database. Remember the bug from [Change one number in the URL, see everyone's invoices](/lessons/logged-in-doesnt-mean-allowed)? Any user could read any invoice. Here is a test that finds that bug:
+An **integration test** checks that several parts work together, for example an API route and the database. Remember the bug from [Change one number in the URL, see everyone's invoices](/lessons/logged-in-doesnt-mean-allowed)? Any user could read any invoice. The test below finds that bug. It uses **Supertest**, a package that sends requests to your server from inside a test, with no browser.
 
 ```js
 // ... imports: request (Supertest), app, and the helpers loginAs and createInvoice
@@ -169,10 +170,11 @@ test("users can't read other people's invoices", async () => {
 
 In plain English:
 
-- **Line 1:** the import lines that are not shown. `request` comes from **Supertest**, a package that sends requests to your server inside a test. It doesn't open a browser. `app` is your server.
+- **Line 1:** the import lines that are not shown. `request` comes from Supertest, and `app` is your server.
 - **Line 1, continued:** `loginAs` and `createInvoice` are small **helper** functions. You (or your AI) write them once for your tests. `loginAs` logs a test user in and returns the user's session cookie. `createInvoice` creates an invoice in the test database.
 - **Lines 3–4:** create an invoice that belongs to user A. Then log in as user B.
-- **Lines 5–6:** as user B, ask for user A's invoice. The test expects "404 Not Found". If the ownership check ever disappears, this test fails.
+- **Line 5:** as user B, ask for user A's invoice. The address is in backticks, so `${invoice.id}` puts the invoice's ID into it, for example `/api/invoices/42`. `.set("Cookie", userB)` sends user B's session cookie with the request.
+- **Line 6:** the test expects "404 Not Found". If the ownership check ever disappears, this test fails.
 
 Integration tests need a database. So they must use a **test database**, never production. That is the rule from [Why you should never test on your real users](/lessons/dev-staging-production). Many test setups empty the test database before each run. Then every run starts in the same way.
 
@@ -198,15 +200,21 @@ In plain English:
 
 - **Line 2:** `page` is a browser tab that Playwright controls.
 - **Line 3:** open the sign-up page of the app that runs on your laptop.
-- **Lines 4–5:** find the field labeled "Email" and type an address. Then type the password. `Date.now()` adds the current time to the email, so every run signs up a new user. If not, the second run would fail with "email already taken".
+- **Lines 4–5:** find the field labeled "Email" and type an address. Then type the password. `Date.now()` gives the current time as a number, and `${...}` puts it into the email. So every run signs up a new user. If not, the second run would fail with "email already taken".
 - **Line 6:** find the button called "Sign up" and click it.
 - **Line 7:** check that the word "Welcome" appears on the screen.
 
-To set up Playwright, run `npm init playwright@latest`. To run the tests, use `npx playwright test`. A **browser engine** is the part of a browser that shows pages. By default, Playwright can test in three browser engines: Chromium (Chrome's engine), Firefox and WebKit (Safari's engine).
+To set up Playwright, run `npm init playwright@latest`. It asks a few questions and adds Playwright to your project. To run the tests, type `npx playwright test`. By default, Playwright runs each test in three browsers:
+
+- **Chromium:** the free, open-source browser that Google Chrome is built on.
+- **Firefox.**
+- **WebKit:** the engine inside Safari. An **engine** is the part of a browser that shows the page.
+
+E2E tests have strong and weak points:
 
 - **Most realistic:** it tests the frontend, the backend and the database together.
 - **Slowest:** seconds per test, not milliseconds.
-- **Most fragile:** E2E tests can be **flaky**. A flaky test passes sometimes and fails sometimes, with no code change. For example, it fails when a page loads slowly.
+- **Most fragile:** E2E tests can be **flaky**. A flaky test passes sometimes and fails sometimes, even when nobody changed the code. For example, it fails when a page loads more slowly than usual.
 - **Dangerous when flaky:** a flaky test teaches people to ignore red results. That is worse than no test.
 
 ### A comparison
@@ -264,7 +272,7 @@ Why does this order work? At step 1, the AI describes the app **as it is**, whil
 
 They make the results look green, but they check nothing.
 
-**Fake parts everywhere.** Sometimes a test replaces a real part, like the database or a payment service, with a fake part called a **mock**. Mocks are useful. But if a test replaces the thing that it must check with a mock, the test can only pass.
+**Fake parts everywhere.** Sometimes a test replaces a real part, like the database or a payment service, with a fake stand-in. This fake part is called a **mock**. It gives back answers that the test chose in advance. Mocks are useful, because tests do not have to call a real payment service. But if a test replaces the thing that it must check with a mock, the test can only pass.
 
 **Tests that touch production.** A test that signs up users or deletes rows must never use the real database or live payment keys.
 
@@ -278,7 +286,9 @@ They make the results look green, but they check nothing.
 
 ## Test your own app
 
-1. Install Vitest: `npm install -D vitest`.
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
+
+1. Open a terminal in your project's folder. Install Vitest: `npm install -D vitest`.
 2. Choose one function in your app that calculates something: a price, a total, a date. If you can't find one, ask your AI to show you one.
 3. Ask your AI: *"Write two or three Vitest unit tests for this function, including one unusual case."* Read each test. Check the expected values yourself.
 4. Run `npx vitest run`. All tests should pass.
@@ -339,6 +349,9 @@ They make the results look green, but they check nothing.
 ## References
 
 - [Getting Started](https://vitest.dev/guide/), [Command Line Interface](https://vitest.dev/guide/cli) and [Test API reference](https://vitest.dev/api/test): Vitest documentation. Installing with `npm install -D vitest`, importing `test` and `expect`, watch mode versus `vitest run` (and the automatic single run in CI), and `test.skip` not running a test.
+- [Mocking](https://vitest.dev/guide/mocking): Vitest documentation. A mock is a fake version of a service that a test uses in place of the real one.
+- [npm install](https://docs.npmjs.com/cli/v10/commands/npm-install) and [npx](https://docs.npmjs.com/cli/v10/commands/npx): npm Docs. `-D` saves a package to `devDependencies`, and `npx` runs a command from a package.
+- [Browsers](https://playwright.dev/docs/browsers): Playwright documentation. Playwright uses open-source Chromium builds for Chrome and Edge, and WebKit for the closest experience to Safari.
 - [Installation](https://playwright.dev/docs/intro): Playwright documentation. `npm init playwright@latest`, `npx playwright test`, and tests running in Chromium, Firefox and WebKit by default.
 - [Web server](https://playwright.dev/docs/test-webserver): Playwright documentation. Starting your development server before the tests and setting a `baseURL` to test another address.
 - [Supertest README](https://github.com/forwardemail/supertest): Supertest. Sending HTTP requests to your app inside a test, without a browser.

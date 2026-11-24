@@ -1,7 +1,7 @@
 ---
 title: "Your error page showed your database details to everyone"
 slug: handling-errors
-order: 32
+order: 34
 level: 2
 levelName: Builder
 concepts: [Error handling, try/catch, Async errors, Not leaking internal details, Error boundaries, Fail-safe defaults]
@@ -327,6 +327,8 @@ Error boundaries have limits. React's documentation says that they **do not** ca
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai).
 
 1. **Break the database on purpose.** On your laptop, change the database password in your `.env` file to a wrong value. Restart the app and use it. Do you see a friendly message, a blank page or a raw error? Put the correct password back after the test.
 2. **Read your error responses.** Open the developer tools and click the **Network** tab. Cause an error: send an empty form, or do step 1. Click the failed request and open its **Response**. Look for stack traces, SQL, table names or file paths.
