@@ -18,32 +18,43 @@
 /* ---------- page header strip and frame ---------- */
 
 .pc-pagehead { position: relative; overflow: clip; padding-bottom: 6px; }
-/* The house strip only shows on wide screens. On phones and tablets the lesson title comes first. */
+/* Column widths. The house strip on top of a page is exactly as wide as the content below it. */
+:root { --read-w: 820px; --rail-w: 252px; --rail-gap: 28px; --wide-w: 1100px; }
+
+/* The house strip only shows on wide screens. On phones and tablets the page title comes first. */
 .pc-mini { display: none; }
-.pc-pagehead { min-height: 68px; }
+.pc-pagehead { min-height: 68px; --strip-w: var(--read-w); }
+.pc-pagehead.is-wide { --strip-w: var(--wide-w); }
 @media (min-width: 1024px) {
-  /* a short centred row (about 90px tall), not the full width of the screen */
-  .pc-mini { display: block; width: min(108%, 860px); margin-top: 58px; }
   .pc-pagehead { min-height: 0; }
+  .pc-mini {
+    display: block;
+    width: min(100% - 64px, var(--strip-w)); /* 64px: the frame's side padding */
+    margin-top: 58px;
+    clip-path: inset(-60px 0 -30px 0); /* hills stop at the strip's sides, so its edges line up with the page below */
+  }
 }
 
 .pc-frame { padding: 10px 16px 64px; }
 @media (min-width: 640px) { .pc-frame { padding-inline: 32px; } }
 .pc-main { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; margin: 0 auto; }
-.pc-frame-read .pc-main { max-width: 760px; }
-.pc-frame-wide .pc-main { max-width: 1000px; }
+.pc-frame-read .pc-main { max-width: var(--read-w); }
+.pc-frame-wide .pc-main { max-width: var(--wide-w); }
 .pc-rail { display: none; }
 
+/* Lesson pages on wide screens: the sheet and the contents card side by side, centred as one block. */
 @media (min-width: 1240px) {
+  .pc-pagehead.has-rail { --strip-w: calc(var(--read-w) + var(--rail-gap) + var(--rail-w)); }
   .pc-frame-read:has(.pc-rail) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(0, 1fr);
-    column-gap: 28px;
+    grid-template-columns: minmax(0, var(--read-w)) var(--rail-w);
+    justify-content: center;
+    column-gap: var(--rail-gap);
     align-items: start;
   }
-  .pc-frame-read:has(.pc-rail) .pc-main { grid-column: 2; grid-row: 1; width: 100%; max-width: none; }
-  .pc-rail { display: block; grid-column: 3; grid-row: 1; align-self: stretch; }
-  .pc-toc { position: sticky; top: 24px; max-width: 250px; max-height: calc(100vh - 48px); overflow: auto; }
+  .pc-frame-read:has(.pc-rail) .pc-main { grid-column: 1; grid-row: 1; width: 100%; max-width: none; }
+  .pc-rail { display: block; grid-column: 2; grid-row: 1; align-self: stretch; }
+  .pc-toc { position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow: auto; }
   .pc-toc-open { display: none !important; }
 }
 
@@ -232,7 +243,7 @@
 /* quiz */
 .pc-quiz { padding: clamp(1.15rem, 4vw, 2rem); scroll-margin-top: 16px; }
 .pc-quiz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; margin-bottom: 1.2rem; }
-.pc-quiz-head h2 { margin: 0.2rem 0 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.015em; }
+.pc-quiz-head h2 { scroll-margin-top: 3rem; margin: 0.2rem 0 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.015em; }
 .pc-quiz-head .pc-muted { margin-top: 0.3rem; }
 .pc-quiz-score { margin: 0; font-weight: 750; white-space: nowrap; }
 .pc-quiz-list { list-style: none; margin: 0; padding: 0; counter-reset: q; display: grid; gap: 1.5rem; }
