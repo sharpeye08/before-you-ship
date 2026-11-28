@@ -22,18 +22,6 @@ npm run build      # static site in dist/
   npm run check:lessons -- cors webhooks  # just these
   ```
 
-## Settings
-
-Set these as environment variables when building (all optional):
-
-| Variable | What it does |
-|----------|--------------|
-| `SITE_URL` | The site's public address, used for canonical links. On Vercel you can leave it empty: the production domain is used. |
-| `PUBLIC_GITHUB_REPO` | `owner/repo` that receives "Report a mistake" issues (default: this repo) |
-| `PUBLIC_CF_BEACON_TOKEN` | Cloudflare Web Analytics token. Analytics are off when it's empty. |
-
-On Vercel, the site also loads Vercel Web Analytics (no cookies). Turn it on in the Vercel project under Analytics.
-
 ## Found a mistake?
 
 Every lesson has a "Report a mistake" link that opens an issue from a template. Accuracy matters more than anything here, so thank you.
