@@ -15,7 +15,7 @@ const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) =>
   <header class="pc-page-head">
     <h1 class="pc-page-title">Glossary</h1>
     <p class="pc-intro">Every key term from every lesson, in plain English. Each one links to the lesson that teaches it.</p>
-    <p class="pc-muted">{entries.length} terms</p>
+    <p class="pc-muted" data-gl-count aria-live="polite">{entries.length} terms</p>
 
     <div class="pc-sheet pc-tools-bar">
       <label class="pc-field">
@@ -71,6 +71,7 @@ const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) =>
   const input = document.querySelector<HTMLInputElement>('[data-gl-filter]')!;
   const items = [...document.querySelectorAll<HTMLElement>('[data-gl]')];
   const empty = document.querySelector<HTMLElement>('[data-gl-empty]')!;
+  const count = document.querySelector<HTMLElement>('[data-gl-count]')!;
   const levelButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-gl-level]')];
   let level = 0;
   const apply = () => {
@@ -82,6 +83,8 @@ const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) =>
       if (hit) shown++;
     }
     empty.hidden = shown > 0;
+    // The count follows the filter: "98 of 382 terms" while filtered, "382 terms" when not.
+    count.textContent = shown === items.length ? `${items.length} terms` : `${shown} of ${items.length} terms`;
   };
   input.addEventListener('input', apply);
   levelButtons.forEach((b) =>

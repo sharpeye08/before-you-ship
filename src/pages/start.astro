@@ -55,7 +55,7 @@ const firstOfLevel = Object.fromEntries(
   </div>
   <p class="pc-muted">The questions get harder as you go. Most beginners answer "I'm not sure" to many of them, and that is fine.</p>
 
-  <form class="pc-placement" data-placement data-first={JSON.stringify(firstOfLevel)}>
+  <form class="pc-placement" data-placement data-first={JSON.stringify(firstOfLevel)} novalidate>
     <ol class="pc-p-list">
       {
         questions.map((item, qi) => (
@@ -77,7 +77,10 @@ const firstOfLevel = Object.fromEntries(
         ))
       }
     </ol>
-    <button type="submit" class="pc-btn pc-btn-primary">See my starting point</button>
+    <div class="pc-p-submit">
+      <button type="submit" class="pc-btn pc-btn-primary">See my starting point</button>
+      <p class="pc-p-status" data-p-status aria-live="polite">0 of {questions.length} answered</p>
+    </div>
   </form>
 
   <section class="pc-sheet pc-result" data-result hidden aria-live="polite"></section>
@@ -103,8 +106,32 @@ const firstOfLevel = Object.fromEntries(
 
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+  // Answers so far, next to the button. The browser's own "required" check is off (novalidate):
+  // it pointed at one radio button with a small bubble that was easy to miss, so it looked like nothing happened.
+  const status = form.querySelector<HTMLElement>('[data-p-status]')!;
+  const cards = [...form.querySelectorAll<HTMLElement>('.p-q')];
+  const unanswered = () => cards.filter((q) => !q.querySelector('input:checked'));
+  const showCount = () => {
+    status.textContent = `${cards.length - unanswered().length} of ${cards.length} answered`;
+    status.classList.remove('is-warning');
+  };
+  form.addEventListener('change', (e) => {
+    (e.target as HTMLElement).closest('.p-q')?.classList.remove('is-missing');
+    showCount();
+  });
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    const missing = unanswered();
+    if (missing.length) {
+      cards.forEach((q) => q.classList.toggle('is-missing', missing.includes(q)));
+      const n = missing.length;
+      status.textContent = `Answer every question first: ${n} still to go. "I'm not sure" counts as an answer.`;
+      status.classList.add('is-warning');
+      missing[0].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      missing[0].querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+      return;
+    }
     const score: Record<number, { right: number; total: number }> = {};
     form.querySelectorAll<HTMLElement>('.p-q').forEach((q) => {
       const level = Number(q.dataset.level);
