@@ -1,0 +1,329 @@
+/* Papercraft preview. Pop-up paper style after the papercraft skill (github.com/xikhar/papercraft):
+   matte cardstock, a thin dark cut edge with a pale lip on the lit (upper-left) side, a tight contact shadow
+   plus a wider cast shadow tinted by the world (plum umber here, never grey), fibre in every sheet,
+   cards that rise and fold about a crease with a paper spring. Plain CSS: Tailwind is not used here. */
+
+:root {
+  --ground: #e3d2b3;
+  --ground-dark: #d1b98f;
+  --page: #f1e6d0;
+  --core: #fbf5ea;
+  --ink: #3a2630;
+  --ink-2: #5a4450;
+  --rose: #b8577a;
+  --rose-deep: #9a3f63;
+  --mustard: #d9a441;
+  --teal: #5f9a98;
+  --navy: #3f4a6b;
+  --edge: #d6c3a0; /* card thickness: a darker copy of the face, never white */
+  --shadow: 74 40 52;
+  --cut: inset 1px 1px 0 rgb(251 245 234 / 0.8), 0 0 0 1px rgb(var(--shadow) / 0.78), 1px 1px 0 1px rgb(var(--shadow) / 0.78);
+  --contact: 2px 3px 2px rgb(var(--shadow) / 0.4);
+  --cast: 10px 14px 22px rgb(var(--shadow) / 0.2);
+  /* fibre without JS: an SVG noise tile that can only darken a little (3-6 % swing) */
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .4 0 0 0 -.16'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --fibre-page: var(--noise);
+  --fibre-ground: var(--noise);
+  --fibre-tint: var(--noise);
+  /* the paper spring sampled into easings (papercraft web-2d.md section 6) */
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971,
+    0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011,
+    1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--ground); overflow-x: clip; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  background: var(--fibre-ground), var(--ground);
+  overflow-x: clip; /* a safety net: nothing on this page should be wider than the screen */
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; }
+
+:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+
+.pc-skip {
+  position: absolute; left: 16px; top: -60px; z-index: 50;
+  background: var(--page); padding: 0.5rem 0.9rem; border-radius: 4px; box-shadow: var(--cut), var(--contact);
+}
+.pc-skip:focus { top: 12px; }
+
+/* ---------- sheets, cards, buttons ---------- */
+
+.pc-sheet,
+.pc-card {
+  position: relative;
+  background: var(--fibre-page), var(--page);
+  border-radius: 4px 6px 5px 7px; /* slightly uneven, never a pill */
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast);
+}
+
+.pc-label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.pc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  min-height: 48px;
+  padding: 0.8em 1.3em;
+  font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  background: var(--fibre-page), var(--page);
+  border: 0;
+  border-radius: 4px 5px 4px 6px;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast);
+  transition: translate 0.08s, box-shadow 0.08s;
+  cursor: pointer;
+}
+.pc-btn:hover { translate: 0 -1px; } /* lifted a hair: no glow, no colour change */
+.pc-btn:active { translate: 1px 2px; box-shadow: var(--cut), 1px 1px 1px rgb(var(--shadow) / 0.45); } /* pressed flat */
+.pc-btn-primary { color: var(--core); background: var(--fibre-tint), var(--rose-deep); background-blend-mode: multiply, normal; }
+.pc-btn-sm { min-height: 40px; padding: 0.55em 0.95em; font-size: 0.92rem; }
+
+/* ---------- hero ---------- */
+
+.pc-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.pc-top {
+  position: absolute; z-index: 6; top: 12px; left: 16px; right: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.pc-brand {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0.4rem 0.85rem;
+  font-weight: 800; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
+}
+
+.pc-scene { position: relative; display: flex; flex-direction: column; flex: 1; }
+.pc-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.pc-road { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* A strip is a wide stage of standing cards. It keeps its aspect ratio and a minimum height, centred,
+   so a phone sees its middle; the hero clips the rest (no sideways scroll). */
+.pc-strip {
+  position: relative;
+  flex: none;
+  width: max(108%, calc(var(--minh) * var(--ratio)));
+  aspect-ratio: var(--ratio);
+  margin-left: 50%;
+  translate: -50% 0;
+  perspective: 1400px;
+  perspective-origin: 50% -60%;
+  pointer-events: none;
+  will-change: transform;
+}
+.pc-far { --minh: 150px; margin-top: 52px; filter: blur(0.45px) saturate(0.92); }
+.pc-near { --minh: 190px; }
+.pc-ground-print { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.pc-piece {
+  position: absolute;
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  /* tight contact shadow + a wider cast shadow that falls right and back, in the world's plum umber */
+  filter: drop-shadow(1px 1.5px 1px rgb(var(--shadow) / 0.42)) drop-shadow(7px -2px 4px rgb(var(--shadow) / 0.2));
+}
+.pc-hill { filter: drop-shadow(6px -3px 5px rgb(var(--shadow) / 0.16)); }
+/* pieces the script moves every frame get their own layer, so moving them never repaints the prints */
+[data-piece='flag'], [data-piece='hang'], [data-piece^='wave'] { will-change: transform, translate, rotate; }
+.pc-hang { transform-origin: 50% 0; }
+.pc-flag { transform-origin: 0 50%; filter: none; }
+.pc-ship { transform-origin: 52% 96%; }
+.pc-near-blur { filter: blur(2px) drop-shadow(4px -2px 4px rgb(var(--shadow) / 0.2)); }
+
+.pc-smoke { position: absolute; pointer-events: none; }
+.pc-smoke span {
+  position: absolute; left: 18%; bottom: 0; width: 64%; aspect-ratio: 1;
+  border-radius: 46% 54% 50% 50%;
+  background: #eee4d2;
+  box-shadow: inset 2px 2px 0 rgb(251 245 234 / 0.8), 0 0 0 1.5px rgb(58 38 48 / 0.55), 2px 3px 3px rgb(var(--shadow) / 0.2);
+  opacity: 0;
+}
+
+.pc-birds { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pc-bird { position: absolute; left: 0; top: 64px; width: 26px; height: auto; opacity: 0; }
+.pc-bird-2 { top: 96px; width: 19px; }
+
+/* the title card: a sheet lying on the ground between the two rows */
+.pc-middle {
+  position: relative; z-index: 2; flex: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 10px 16px 18px;
+}
+.pc-hero-card {
+  width: 100%;
+  max-width: 46rem;
+  padding: clamp(1.4rem, 4.5vw, 2.6rem) clamp(1.1rem, 4.5vw, 2.8rem);
+  text-align: center;
+}
+.pc-title {
+  margin: 0.55rem 0 0;
+  font-size: clamp(2.6rem, 5.6vw + 0.7rem, 4.8rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+.pc-word { display: inline-block; transform-origin: 50% 88%; }
+.pc-word + .pc-word { margin-left: 0.22em; }
+.pc-accent { color: var(--rose-deep); }
+.pc-sub {
+  margin: 1.1rem auto 0;
+  max-width: 34ch;
+  font-size: clamp(1.06rem, 0.9rem + 0.6vw, 1.28rem);
+  line-height: 1.45;
+}
+.pc-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.6rem; }
+@media (max-width: 479px) {
+  .pc-btns { flex-direction: column; }
+  .pc-btns .pc-btn { width: 100%; }
+}
+
+/* ---------- sections ---------- */
+
+.pc-section { padding: clamp(3.5rem, 8vw, 6.5rem) 16px; }
+.pc-wrap { max-width: 1120px; margin: 0 auto; }
+@media (min-width: 640px) { .pc-section { padding-inline: 32px; } }
+
+.pc-h2 {
+  margin: 0;
+  font-size: clamp(1.95rem, 3.6vw + 0.7rem, 3.3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+}
+.pc-lede { margin: 1rem 0 0; max-width: 52ch; font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); }
+.pc-center { text-align: center; }
+.pc-center .pc-lede { margin-inline: auto; }
+
+/* why: a sheet with a torn strip of rose paper pasted across its top */
+.pc-why { max-width: 54rem; margin: 0 auto; overflow: hidden; padding: 5.2rem clamp(1.25rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3.2rem); text-align: center; }
+.pc-band {
+  position: absolute; left: 0; right: 0; top: 0; height: 58px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fibre-tint), var(--rose-deep); /* rose-deep: cream text on it is 5.9:1 */
+  background-blend-mode: multiply, normal;
+}
+.pc-band .pc-label { color: var(--core); }
+.pc-why .pc-lede { margin-inline: auto; }
+
+/* levels: five cards climbing a stair, joined by an inked dashed path */
+.pc-levels-wrap { position: relative; margin-top: 2.75rem; }
+.pc-levels {
+  position: relative;
+  list-style: none; margin: 0; padding: 0;
+  display: grid; gap: 1.1rem;
+}
+.pc-levels > li { position: relative; z-index: 1; }
+@media (min-width: 700px) { .pc-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1060px) {
+  .pc-levels { grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 1rem; }
+  .pc-levels > li { margin-bottom: calc(var(--i) * 30px); }
+}
+.pc-path { display: none; }
+@media (min-width: 1060px) {
+  .pc-path { display: block; position: absolute; left: 6%; right: 6%; top: 10%; bottom: 18%; width: 88%; height: 72%; z-index: 0; overflow: visible; }
+}
+
+.pc-card { display: flex; flex-direction: column; height: 100%; padding: 1.2rem 1.15rem 1.25rem; }
+.pc-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.pc-icon { width: 58px; height: 58px; flex: none; overflow: visible; }
+.pc-num { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 2.1rem; line-height: 1; color: var(--rose-deep); }
+.pc-card h3 { margin: 0.95rem 0 0.35rem; font-size: 1.2rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
+.pc-card p { margin: 0 0 1rem; font-size: 0.98rem; line-height: 1.5; color: var(--ink-2); }
+.pc-link {
+  margin-top: auto; align-self: flex-start;
+  font-weight: 700; text-decoration: underline; text-decoration-color: var(--rose);
+  text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+.pc-link:hover { text-decoration-color: var(--ink); }
+
+/* tools: luggage-tag cards with a punched hole; the whole card is the link and presses like card */
+.pc-tools { display: grid; gap: 1.1rem; margin-top: 2.5rem; }
+@media (min-width: 640px) { .pc-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1060px) { .pc-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pc-tool { text-decoration: none; transition: translate 0.08s, box-shadow 0.08s; }
+.pc-tool:hover { translate: 0 -2px; }
+.pc-tool:active { translate: 1px 2px; box-shadow: var(--cut), 1px 1px 1px rgb(var(--shadow) / 0.45); }
+.pc-tool .pc-go { margin-top: auto; font-weight: 700; text-decoration: underline; text-decoration-color: var(--rose); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.pc-hole {
+  position: absolute; top: 14px; right: 14px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ground);
+  box-shadow: inset 1.5px 2px 2px rgb(var(--shadow) / 0.45), 0 0 0 1px rgb(var(--shadow) / 0.5);
+}
+
+/* footer: a strip of darker kraft with a torn top edge */
+.pc-footer {
+  margin-top: clamp(2rem, 6vw, 4rem);
+  padding: 3.2rem 16px 2.4rem;
+  background: var(--fibre-tint), var(--ground-dark);
+  background-blend-mode: multiply, normal;
+}
+@media (min-width: 640px) { .pc-footer { padding-inline: 32px; } }
+.pc-foot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+@media (min-width: 800px) { .pc-foot-grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
+.pc-foot-brand { grid-column: 1 / -1; }
+@media (min-width: 800px) { .pc-foot-brand { grid-column: auto; } }
+.pc-foot-grid p { margin: 0; }
+.pc-foot-col { display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.95rem; }
+.pc-foot-col a { text-decoration: none; padding: 0.15rem 0; }
+.pc-foot-col a:hover { text-decoration: underline; text-decoration-color: var(--rose-deep); text-underline-offset: 3px; }
+.pc-footer .pc-label { color: var(--ink); }
+.pc-foot-note { margin-top: 2.4rem !important; font-size: 0.85rem; }
+
+/* ---------- motion (only when the reader has not asked for less) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .pc-piece { animation: pc-rise 1s var(--paper-up) var(--d, 0s) both; }
+  .pc-hang { animation-name: pc-swing-in; }
+  .pc-ship { animation: pc-rise 1.15s var(--paper-up) var(--d) both, pc-rock 7s ease-in-out calc(var(--d) + 1.2s) infinite; }
+  .pc-word { animation: pc-rise 0.95s var(--paper-up) var(--d, 0s) both; }
+  .pc-smoke span { animation: pc-puff 6.6s linear infinite; animation-delay: 2.2s; }
+  .pc-smoke span:nth-child(2) { animation-delay: 4.4s; }
+  .pc-smoke span:nth-child(3) { animation-delay: 6.6s; }
+  .pc-bird { opacity: 1; animation: pc-fly 46s linear -8s infinite, pc-flap 0.9s ease-in-out infinite alternate; }
+  .pc-bird-2 { animation-duration: 63s, 0.75s; animation-delay: -36s, 0s; }
+  .pc-paused .pc-piece,
+  .pc-paused .pc-smoke span,
+  .pc-paused .pc-bird { animation-play-state: paused; }
+
+  /* section cards fold up from their bottom crease when they reach the screen */
+  /* folded back, away from the reader: the projection shrinks, so nothing pokes past the screen edge */
+  .pc-armed .pc-fold { transform-origin: 50% 100%; transform: perspective(900px) rotateX(72deg); }
+  .pc-armed .pc-fold.is-up { transform: none; transition: transform 1s var(--paper-up) var(--fd, 0s); }
+}
+
+@keyframes pc-rise { from { transform: rotateX(-88deg); } to { transform: rotateX(0deg); } }
+@keyframes pc-swing-in { from { transform: rotateX(88deg); } to { transform: rotateX(0deg); } }
+@keyframes pc-rock {
+  0%, 100% { rotate: -0.6deg; translate: 0 0; }
+  50% { rotate: 0.6deg; translate: 0 1.5px; }
+}
+@keyframes pc-puff {
+  0% { transform: translate(0, 0) scale(0.45); opacity: 0; }
+  8% { opacity: 0.95; }
+  70% { opacity: 0.8; }
+  100% { transform: translate(70%, -240%) scale(1.1); opacity: 0; }
+}
+@keyframes pc-fly { from { transform: translateX(-40px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes pc-flap { from { scale: 1 1; } to { scale: 1 0.55; } }

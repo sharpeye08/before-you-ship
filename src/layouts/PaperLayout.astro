@@ -1,0 +1,163 @@
+---
+// Shared layout for every page of the papercraft preview (/preview/papercraft/...).
+// Paper nav, a small pop-up header strip (or the home page's own hero), one page frame, the footer.
+// Not indexed. Every internal link is kept inside the preview, including links in lesson content.
+//
+// Slots: default = page content; "hero" = the home page's scene (replaces the small header);
+// "rail" = beside the column (lesson contents); "overlay" = fixed things (a button, a dialog).
+import '@fontsource-variable/dm-sans/opsz.css';
+import '../components/papercraft/papercraft.css';
+import '../components/papercraft/paper-pages.css';
+import PaperDefs from '../components/papercraft/PaperDefs.astro';
+import MiniScene from '../components/papercraft/MiniScene.astro';
+import { tornClip } from '../components/papercraft/shapes';
+import { BASE, to } from '../components/papercraft/paths';
+import { SITE } from '../config';
+import { issueUrl } from '../lib/lessons';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** 'read' = one comfortable column (lessons, text pages); 'wide' = lists and tools. */
+  width?: 'read' | 'wide';
+  /** Lesson title, so "Report a mistake" opens an issue about that lesson. */
+  reportTitle?: string;
+  /** The home page: it brings its own hero and lets section cards fold up on scroll. */
+  home?: boolean;
+  /** Seed for the small header strip, so pages differ a little. */
+  seed?: number;
+}
+const { title, description = SITE.description, width = 'read', reportTitle, home = false, seed = 1 } = Astro.props;
+const pageTitle = home ? title : `${title} · ${SITE.name} (papercraft preview)`;
+const repoUrl = `https://github.com/${SITE.githubRepo}`;
+const footClip = tornClip({ top: true, bottom: false, depth: 10, steps: 64, seed: 8 });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#e3d2b3" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      home && (
+        <script
+          is:inline
+          set:html={`if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) document.documentElement.classList.add('pc-armed');`}
+        />
+      )
+    }
+  </head>
+  <body class={home ? 'pc-home' : 'pc-page'}>
+    <a href="#main" class="pc-skip">Skip to content</a>
+    <PaperDefs />
+
+    {
+      home ? (
+        <slot name="hero" />
+      ) : (
+        <header class="pc-pagehead">
+          <div class="pc-top">
+            <a href={BASE} class="pc-sheet pc-brand">Before you ship</a>
+            <a href={to('/lessons')} class="pc-btn pc-btn-sm">All lessons</a>
+          </div>
+          <MiniScene seed={seed} />
+        </header>
+      )
+    }
+
+    {
+      home ? (
+        <main id="main">
+          <slot />
+        </main>
+      ) : (
+        <div class:list={['pc-frame', width === 'wide' ? 'pc-frame-wide' : 'pc-frame-read']}>
+          <main id="main" class="pc-main">
+            <slot />
+          </main>
+          <slot name="rail" />
+        </div>
+      )
+    }
+
+    <slot name="overlay" />
+
+    <footer class="pc-footer" style={`clip-path:${footClip}`}>
+      <div class="pc-wrap">
+        <div class="pc-foot-grid">
+          <div class="pc-foot-brand">
+            <p style="font-weight:800;font-size:1.1rem">Before you ship</p>
+            <p style="margin-top:0.5rem;max-width:28ch;font-size:0.95rem">Free and open source. No login, no tracking cookies.</p>
+          </div>
+          <nav class="pc-foot-col" aria-label="Learn">
+            <p class="pc-label">Learn</p>
+            <a href={to('/lessons')}>All lessons</a>
+            <a href={to('/start')}>Where should I start?</a>
+            <a href={to('/review')}>Review mode</a>
+          </nav>
+          <nav class="pc-foot-col" aria-label="Tools">
+            <p class="pc-label">Tools</p>
+            <a href={to('/checklist')}>Pre-ship checklist</a>
+            <a href={to('/glossary')}>Glossary</a>
+            <a href={to('/prompts')}>Prompt library</a>
+          </nav>
+          <nav class="pc-foot-col" aria-label="Project">
+            <p class="pc-label">Project</p>
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href={issueUrl(SITE.githubRepo, reportTitle)} target="_blank" rel="noopener noreferrer">Report a mistake</a>
+          </nav>
+        </div>
+        <p class="pc-foot-note">Papercraft style after the open-source papercraft skill by xikhar (MIT licence).</p>
+      </div>
+    </footer>
+
+    <script is:inline define:vars={{ BASE }}>
+      // Keep every internal link inside the preview: links written in lesson content, glossary and checklist
+      // text, and links that scripts add later (review mode, the placement result). Assets and data stay as they are.
+      (() => {
+        const PAGES = /^\/(lessons(\/|$|\?|#)|checklist|glossary|review(\/|$|\?|#)|prompts|start|$|\?|#)/;
+        const fix = (a) => {
+          const href = a.getAttribute('href');
+          if (!href || !href.startsWith('/') || href.startsWith('//') || href.startsWith(BASE)) return;
+          if (!PAGES.test(href)) return;
+          a.setAttribute('href', href === '/' ? BASE : BASE + href);
+        };
+        document.querySelectorAll('a[href^="/"]').forEach(fix);
+        document.addEventListener(
+          'click',
+          (e) => {
+            const a = e.target instanceof Element ? e.target.closest('a[href^="/"]') : null;
+            if (a) fix(a);
+          },
+          true,
+        );
+      })();
+      // Section cards on the home page fold up from their bottom crease once they reach the screen.
+      (() => {
+        if (!document.documentElement.classList.contains('pc-armed')) return;
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.querySelectorAll(':scope > .pc-fold').forEach((el) => el.classList.add('is-up'));
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px' },
+        );
+        new Set([...document.querySelectorAll('.pc-fold')].map((el) => el.parentElement)).forEach((el) => io.observe(el));
+      })();
+    </script>
+    <script>
+      import { initPapercraft } from '../components/papercraft/motion';
+      initPapercraft();
+    </script>
+  </body>
+</html>

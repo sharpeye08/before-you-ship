@@ -1,0 +1,152 @@
+---
+// Papercraft preview of the placement test (same questions and scoring as src/pages/start.astro).
+// "Where should I start?" placement test: 3 questions per level, taken from the lessons'
+// own quizzes, plus an "I'm not sure" option so guessing doesn't skew the result.
+import PaperLayout from '../../../layouts/PaperLayout.astro';
+import { to } from '../../../components/papercraft/paths';
+import { getLessons } from '../../../lib/lessons';
+import { inline } from '../../../lib/extract';
+import { LEVELS } from '../../../config';
+
+// [lesson slug, quiz question index]; chosen because each question makes sense on its own.
+const PICKS: [string, number][] = [
+  // Level 1: plain everyday questions, no error codes or jargon (a beginner should be able to try them).
+  ['what-happens-when-you-open-a-website', 4],
+  ['how-a-computer-runs-your-code', 1],
+  ['git-as-an-undo-button', 0],
+  ['logged-in-doesnt-mean-allowed', 0],
+  ['sql-injection', 5],
+  ['cors', 4],
+  ['dev-staging-production', 0],
+  ['timeouts-and-retries', 0],
+  ['reading-code-you-didnt-write', 0],
+  ['database-indexes', 2],
+  ['charged-twice', 1],
+  ['caching', 1],
+  ['circuit-breakers', 1],
+  ['outbox-pattern', 0],
+  ['event-driven-architecture', 4],
+];
+
+const lessons = await getLessons();
+const bySlug = new Map(lessons.map((l) => [l.id, l]));
+const questions = PICKS.flatMap(([slug, i]) => {
+  const l = bySlug.get(slug);
+  const q = l?.data.quiz[i];
+  return l && q ? [{ slug, level: l.data.level, q }] : [];
+});
+const firstOfLevel = Object.fromEntries(
+  LEVELS.map((lv) => {
+    const first = lessons.find((l) => l.data.level === lv.n);
+    return [lv.n, first ? { slug: first.id, title: first.data.title, order: first.data.order } : null];
+  }),
+);
+---
+
+<PaperLayout title="Where should I start?" description="Answer 15 quick questions and get a recommended starting lesson." seed={7}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Where should I start?</h1>
+    <p class="pc-intro">
+      15 questions, 3 from each level. Pick "I'm not sure" instead of guessing; it gives a better answer. Takes about 5
+      minutes, and nothing is saved or sent anywhere.
+    </p>
+  </header>
+  <div class="pc-sheet pc-callout-card">
+    <p><strong>New to all of this?</strong> Skip the quiz. Lesson 1 starts from zero.</p>
+    {lessons[0] && <a href={to(`/lessons/${lessons[0].id}`)} class="pc-btn pc-btn-primary">Start with lesson 1</a>}
+  </div>
+  <p class="pc-muted">The questions get harder as you go. Most beginners answer "I'm not sure" to many of them, and that is fine.</p>
+
+  <form class="pc-placement" data-placement data-first={JSON.stringify(firstOfLevel)}>
+    <ol class="pc-p-list">
+      {
+        questions.map((item, qi) => (
+          <li class="pc-sheet p-q" data-level={item.level}>
+            <p class="pc-p-question pc-inline" set:html={inline(item.q.question)} />
+            <div class="p-options pc-p-options">
+              {item.q.options.map((o) => (
+                <label class="pc-radio">
+                  <input type="radio" name={`q${qi}`} value={o.correct ? 'right' : 'wrong'} required />
+                  <span class="pc-inline" set:html={inline(o.text)} />
+                </label>
+              ))}
+              <label class="pc-radio unsure">
+                <input type="radio" name={`q${qi}`} value="unsure" />
+                <span>I'm not sure</span>
+              </label>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <button type="submit" class="pc-btn pc-btn-primary">See my starting point</button>
+  </form>
+
+  <section class="pc-sheet pc-result" data-result hidden aria-live="polite"></section>
+</PaperLayout>
+
+<script>
+  import { LEVELS } from '../../../config';
+  const BASE = '/preview/papercraft';
+
+  const form = document.querySelector<HTMLFormElement>('[data-placement]')!;
+  const result = document.querySelector<HTMLElement>('[data-result]')!;
+  const first: Record<string, { slug: string; title: string; order: number } | null> = JSON.parse(form.dataset.first || '{}');
+
+  // Shuffle the real options; keep "I'm not sure" last.
+  form.querySelectorAll('.p-options').forEach((box) => {
+    const unsure = box.querySelector('.unsure')!;
+    const opts = [...box.querySelectorAll('label:not(.unsure)')];
+    for (let i = opts.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    opts.forEach((o) => box.insertBefore(o, unsure));
+  });
+
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const score: Record<number, { right: number; total: number }> = {};
+    form.querySelectorAll<HTMLElement>('.p-q').forEach((q) => {
+      const level = Number(q.dataset.level);
+      score[level] ??= { right: 0, total: 0 };
+      score[level].total++;
+      if (q.querySelector<HTMLInputElement>('input:checked')?.value === 'right') score[level].right++;
+    });
+
+    // Start at the first level where fewer than 2 of 3 answers were right.
+    const startLevel = LEVELS.find((lv) => (score[lv.n]?.right ?? 0) < 2)?.n;
+    const lesson = startLevel ? first[startLevel] : first[LEVELS[LEVELS.length - 1].n];
+    const levelName = (n: number) => LEVELS.find((l) => l.n === n)?.name ?? '';
+
+    const bars = LEVELS.map((lv) => {
+      const s = score[lv.n] ?? { right: 0, total: 0 };
+      const pct = s.total ? (s.right / s.total) * 100 : 0;
+      return `<div class="pc-progress"><div class="pc-progress-row"><span>Level ${lv.n} · ${esc(lv.name)}</span><span>${s.right} / ${s.total}</span></div>
+        <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+
+    const headline = startLevel
+      ? `Start at Level ${startLevel}: ${esc(levelName(startLevel))}`
+      : 'You know a lot already. Try Level 5';
+    const advice = startLevel && startLevel > 1
+      ? `You can probably skim Levels 1 to ${startLevel - 1}. Use each lesson's quiz to check yourself, and read the lessons where you get questions wrong.`
+      : startLevel === 1
+        ? 'Begin at the start. Each lesson builds on the one before it.'
+        : 'You got at least 2 of 3 right on every level. The last level covers how bigger systems stay reliable.';
+
+    result.innerHTML = `
+      <p class="pc-label">Your starting point</p>
+      <h2 class="pc-result-title">${headline}</h2>
+      <p>${advice}</p>
+      <div class="pc-bars">${bars}</div>
+      <div class="pc-btn-row">
+        ${lesson ? `<a class="pc-btn pc-btn-primary" href="${BASE}/lessons/${lesson.slug}">Start with lesson ${lesson.order}: ${esc(lesson.title)}</a>` : ''}
+        <a class="pc-btn" href="${BASE}/lessons">See all lessons</a>
+      </div>`;
+    result.hidden = false;
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+</script>

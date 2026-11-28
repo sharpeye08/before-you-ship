@@ -1,0 +1,124 @@
+---
+// Papercraft preview of the lesson list. Same data and features as src/pages/lessons/index.astro:
+// progress from this browser, a filter box (also fed by ?q=), and every level with its lessons.
+import PaperLayout from '../../../../layouts/PaperLayout.astro';
+import PaperIcon from '../../../../components/papercraft/PaperIcon.astro';
+import { to } from '../../../../components/papercraft/paths';
+import { getSummaries, groupByLevel } from '../../../../lib/lessons';
+
+const lessons = await getSummaries();
+const levels = groupByLevel(lessons);
+const levelIcons = ['foundations', 'builder', 'shipping', 'reliability', 'systems'] as const;
+---
+
+<PaperLayout title="All lessons" width="wide" seed={2}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">{lessons.length} lessons.</h1>
+    <p class="pc-intro">
+      {lessons.length} lessons in {levels.length} levels, easiest first. Most take 10 to 20 minutes. Start at the top,
+      <a href={to('/start')}>take the placement test</a>, or jump to what you need.
+    </p>
+
+    <div class="pc-sheet pc-tools-bar">
+      <div class="pc-progress">
+        <div class="pc-progress-row"><span>Your progress</span><span data-overall>0 / {lessons.length}</span></div>
+        <div class="pc-track"><div class="pc-fill" data-overall-fill></div></div>
+      </div>
+      <label class="pc-field">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <span class="pc-sr">Filter lessons</span>
+        <input type="search" placeholder="Filter lessons: DNS, git, login, CORS" autocomplete="off" spellcheck="false" data-filter />
+      </label>
+    </div>
+  </header>
+
+  <p class="pc-empty" data-search-empty hidden>No lessons match that. Try a different word.</p>
+
+  {
+    levels.map((level, i) => (
+      <section class="pc-sheet pc-level" id={`level-${level.n}`} data-level-section>
+        <div class="pc-level-head">
+          <PaperIcon name={levelIcons[i]} />
+          <div class="pc-level-text">
+            <p class="pc-label">Level {level.n}</p>
+            <h2>{level.name}</h2>
+            <p class="pc-muted">{level.blurb}</p>
+          </div>
+          <span class="pc-count" data-level-count={JSON.stringify(level.lessons.map((l) => l.slug))}>{level.lessons.length} lessons</span>
+        </div>
+        {level.lessons.length === 0 ? (
+          <p class="pc-muted">Lessons for this level are being written.</p>
+        ) : (
+          <ul class="pc-rows">
+            {level.lessons.map((l) => (
+              <li data-search={`${l.title} ${l.concepts.join(' ')} ${l.levelName}`}>
+                <a class="pc-row" href={to(`/lessons/${l.slug}`)} data-row={l.slug}>
+                  <span class="pc-disc" aria-hidden="true">
+                    <span class="pc-disc-n">{l.order}</span>
+                    <svg class="pc-disc-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  </span>
+                  <span class="pc-row-text">
+                    <span class="pc-row-title" data-row-title>{l.title}</span>
+                    <span class="pc-row-sub">{l.concepts.slice(0, 3).join(' · ')}{l.concepts.length > 3 ? ' · and more' : ''}</span>
+                  </span>
+                  <span class="pc-row-min">{l.minutes} min</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
+</PaperLayout>
+
+<script>
+  import { getCompleted } from '../../../../lib/progress';
+
+  // Progress, saved only in this browser.
+  const done = new Set(getCompleted());
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+  let count = 0;
+  for (const row of rows) {
+    if (done.has(row.dataset.row!)) {
+      row.classList.add('is-done');
+      row.setAttribute('aria-label', `${row.querySelector('[data-row-title]')?.textContent?.trim()} (completed)`);
+      count++;
+    }
+  }
+  document.querySelector('[data-overall]')!.textContent = `${count} / ${rows.length}`;
+  document.querySelector<HTMLElement>('[data-overall-fill]')!.style.width = `${(count / Math.max(rows.length, 1)) * 100}%`;
+  document.querySelectorAll<HTMLElement>('[data-level-count]').forEach((el) => {
+    const slugs: string[] = JSON.parse(el.dataset.levelCount || '[]');
+    const n = slugs.filter((s) => done.has(s)).length;
+    if (n) el.textContent = `${n} / ${slugs.length} done`;
+  });
+
+  // Filter: hide rows that do not match every word (same rules as the site's Search component).
+  const norm = (s: string) => s.toLowerCase().normalize('NFKD');
+  const input = document.querySelector<HTMLInputElement>('[data-filter]')!;
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) input.value = q;
+  const apply = () => {
+    const words = norm(input.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-search]').forEach((row) => {
+      const hit = words.every((w) => norm(row.dataset.search || '').includes(w));
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-level-section]').forEach((sec) => {
+      sec.hidden = !sec.querySelector('[data-search]:not([hidden])');
+    });
+    document.querySelector<HTMLElement>('[data-search-empty]')!.hidden = shown > 0;
+  };
+  input.addEventListener('input', apply);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+  apply();
+</script>

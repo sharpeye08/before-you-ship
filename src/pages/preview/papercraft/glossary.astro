@@ -1,0 +1,95 @@
+---
+// Papercraft preview of the glossary. Same data and features as src/pages/glossary.astro:
+// every key term A to Z, a filter box, level buttons and a letter index.
+import PaperLayout from '../../../layouts/PaperLayout.astro';
+import { to } from '../../../components/papercraft/paths';
+import { getLessons } from '../../../lib/lessons';
+import { extract, glossary, inline, letterOf, plain } from '../../../lib/extract';
+
+const lessons = await getLessons();
+const entries = glossary(extract(lessons).terms);
+const levelOf = new Map(lessons.map((l) => [l.data.order, l.data.level]));
+const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) => /[A-Z]/.test(c));
+---
+
+<PaperLayout title="Glossary" width="wide" description="Every key term from every lesson, in plain English, with a link to the lesson that explains it." seed={4}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Glossary</h1>
+    <p class="pc-intro">Every key term from every lesson, in plain English. Each one links to the lesson that teaches it.</p>
+    <p class="pc-muted">{entries.length} terms</p>
+
+    <div class="pc-sheet pc-tools-bar">
+      <label class="pc-field">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" placeholder="Find a term: cache, IDOR, mutex" autocomplete="off" data-gl-filter aria-label="Filter terms" />
+      </label>
+      <div class="pc-chip-row" role="group" aria-label="Show terms from">
+        {['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'].map((label, n) => (
+          <button type="button" data-gl-level={n} aria-pressed={n === 0 ? 'true' : 'false'} class="pc-chip">{label}</button>
+        ))}
+      </div>
+      <nav class="pc-letters" aria-label="Jump to letter">
+        {letters.map((c) => <a href={`#letter-${c}`}>{c}</a>)}
+      </nav>
+    </div>
+  </header>
+
+  <p class="pc-empty" data-gl-empty hidden>No terms match that.</p>
+  <dl class="pc-sheet pc-gl">
+    {
+      entries.map((e, i) => (
+        <div
+          class="pc-gl-item"
+          id={i === entries.findIndex((x) => letterOf(x.term) === letterOf(e.term)) ? `letter-${letterOf(e.term)}` : undefined}
+          data-gl={`${e.term} ${plain(e.def)}`.toLowerCase()}
+          data-gl-lv={levelOf.get(e.order) ?? 0}
+        >
+          <dt class="pc-inline" set:html={inline(e.term)} />
+          <dd>
+            <span class="pc-inline" set:html={inline(e.def)} />
+            <span class="pc-gl-from">
+              Taught in <a href={to(`/lessons/${e.slug}`)}>{e.order}. {e.title}</a>
+              {e.also.length > 0 && (
+                <>
+                  {' '}· also in{' '}
+                  {e.also.map((a, j) => (
+                    <>
+                      {j > 0 && ', '}
+                      <a href={to(`/lessons/${a.slug}`)}>{a.order}. {a.title}</a>
+                    </>
+                  ))}
+                </>
+              )}
+            </span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</PaperLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('[data-gl-filter]')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-gl]')];
+  const empty = document.querySelector<HTMLElement>('[data-gl-empty]')!;
+  const levelButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-gl-level]')];
+  let level = 0;
+  const apply = () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    for (const item of items) {
+      const hit = words.every((w) => item.dataset.gl!.includes(w)) && (level === 0 || item.dataset.glLv === String(level));
+      item.hidden = !hit;
+      if (hit) shown++;
+    }
+    empty.hidden = shown > 0;
+  };
+  input.addEventListener('input', apply);
+  levelButtons.forEach((b) =>
+    b.addEventListener('click', () => {
+      level = Number(b.dataset.glLevel);
+      levelButtons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      apply();
+    }),
+  );
+</script>

@@ -1,0 +1,90 @@
+---
+// A small pop-up strip for the top of reading pages: hills, the houses of real people, trees and a little
+// boat on the harbour. The cards rise once on load (CSS only). No loop, no parallax: reading stays calm.
+import Piece from './Piece.astro';
+import { crown, hill, leafSet, waves } from './shapes';
+import { shade, mix } from './paperkit.js';
+
+interface Props {
+  seed?: number;
+}
+const { seed = 1 } = Astro.props;
+
+const ink = '#3a2630';
+const lamp = '#e8b44e';
+const W = 1600;
+const H = 170;
+const base = 158;
+const walls = ['#f1e6d0', '#ecc77a', '#e3a3b8', '#9cc2bd', '#f1e6d0', '#f1e6d0'];
+const roofs = ['#b8577a', '#3f4a6b', '#c0623f', '#9a3f63', '#4b8584', '#3f4a6b'];
+const trees = ['#8c9a70', '#76875f'];
+const berries = ['#b8577a', '#d9a441', '#fbf5ea'];
+
+// rotate the colour lists by the page seed so pages differ a little
+const rot = <T,>(a: T[], k: number) => a.map((_, i) => a[(i + k) % a.length]);
+const W8 = rot(walls, seed);
+const R8 = rot(roofs, seed + 2);
+
+const houses = [80, 330, 560, 760, 1010, 1240, 1450].map((x, i) => ({ x, s: [0.9, 1, 0.85, 1.05, 0.95, 0.9, 1][i], wall: W8[i % 6], roof: R8[i % 6] }));
+const treeXs = [10, 205, 450, 660, 880, 1130, 1350, 1545].map((x, i) => ({ x, s: [1, 0.9, 1.05, 0.85, 1, 0.9, 1.05, 0.9][i], c: trees[i % 2] }));
+const delay = (x: number) => 0.1 + (x / W) * 0.45;
+---
+
+<div class="pc-strip pc-mini" aria-hidden="true" style={`--ratio:${W}/${H}`}>
+  <Piece x={-40} y={base - 92} w={700} h={92} W={W} H={H} d={0} cls="pc-hill">
+    <g filter="url(#pc-card)"><path d={hill(0, 92, 700, 92, 0.04)} fill="#c3c8a2" stroke={ink} stroke-width="2" stroke-linejoin="round" /></g>
+  </Piece>
+  <Piece x={520} y={base - 110} w={640} h={110} W={W} H={H} d={0.05} cls="pc-hill">
+    <g filter="url(#pc-card)"><path d={hill(0, 110, 640, 110, -0.03)} fill="#b1b991" stroke={ink} stroke-width="2" stroke-linejoin="round" /></g>
+  </Piece>
+  <Piece x={1080} y={base - 88} w={580} h={88} W={W} H={H} d={0.1} cls="pc-hill">
+    <g filter="url(#pc-card)"><path d={hill(0, 88, 580, 88, 0.05)} fill={mix('#a3ad85', '#f1e6d0', 0.25)} stroke={ink} stroke-width="2" stroke-linejoin="round" /></g>
+  </Piece>
+
+  {
+    treeXs.map((t, i) => (
+      <Piece x={t.x} y={base - 100 * t.s} w={60 * t.s} h={100 * t.s} W={W} H={H} d={delay(t.x)} cls="pc-tree">
+        <g transform={`scale(${t.s})`}>
+          <g filter="url(#pc-card)" stroke={ink} stroke-width="1.8" stroke-linejoin="round">
+            <path d="M27 100 L28 60 L32 60 L33 100 Z" fill="#8a5a3c" />
+            <path d={crown(30, 40, 26, 32, 7, 300 + i + seed * 7)} fill={t.c} />
+          </g>
+          <g filter="url(#pc-layer)">
+            {leafSet(400 + i + seed, 30, 40, 22, 26, 9).map((p, k) =>
+              k < 6 ? (
+                <ellipse cx={p.x} cy={p.y} rx="5" ry="2.6" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(t.c, 0.32)} />
+              ) : (
+                <circle cx={p.x} cy={p.y} r="2.8" fill={berries[(i + k) % 3]} />
+              ),
+            )}
+          </g>
+        </g>
+      </Piece>
+    ))
+  }
+
+  {
+    houses.map((hs) => (
+      <Piece x={hs.x} y={base + 2 - 86 * hs.s} w={76 * hs.s} h={86 * hs.s} W={W} H={H} d={delay(hs.x) + 0.05} cls="pc-house">
+        <g transform={`scale(${hs.s})`}>
+          <g filter="url(#pc-card)" stroke={ink} stroke-width="1.7" stroke-linejoin="round">
+            <rect x="54" y="8" width="7" height="20" fill="#a35538" />
+            <path d="M47 42 L70 33 L70 77 L47 86 Z" fill={shade(hs.wall, -0.2)} />
+            <path d="M4 86 L4 42 L25.5 21 L47 42 L47 86 Z" fill={hs.wall} />
+            <path d="M23 19 L49 44 L72 35 L46 10 Z" fill={shade(hs.roof, -0.08)} />
+          </g>
+          <g filter="url(#pc-layer)">
+            <path d="M19 86 V72 a6.5 6.5 0 0 1 13 0 V86 Z" fill={shade(hs.roof, -0.18)} />
+            <rect x="8" y="50" width="9" height="9" rx="1" fill={lamp} />
+            <rect x="35" y="50" width="9" height="9" rx="1" fill={lamp} />
+            <circle cx="25.5" cy="34" r="3.6" fill={lamp} />
+          </g>
+        </g>
+      </Piece>
+    ))
+  }
+
+  <Piece x={1160} y={base - 6} w={260} h={20} W={W} H={H} d={0.5} cls="pc-wave">
+    <g filter="url(#pc-card)"><path d={waves(260, 20, 26, 4, 9)} fill="#9cc2bd" stroke={ink} stroke-width="1.5" stroke-linejoin="round" /></g>
+  </Piece>
+</div>

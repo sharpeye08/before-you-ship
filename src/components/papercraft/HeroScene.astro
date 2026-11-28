@@ -1,0 +1,571 @@
+---
+// The pop-up paper hero scene. Two strips of standing cards on a printed kraft ground:
+// a far row (hills, the houses where real people live) and a near row (a harbour where a paper
+// cargo ship is loaded with your app). The page's title card sits on the ground between them.
+//
+// Paper spec (from the papercraft skill, section 3):
+// BRIEF    home page of free lessons on software basics for people who build with AI; calm, warm, storybook.
+// SUBJECT  "ship it": a cargo ship carries app windows across a harbour to the houses of real people.
+// STOCK    matte cardstock; kraft for the ground; one quiet fibre (SVG turbulence on prints, canvas tile on sheets).
+// PALETTE  ground #e3d2b3 / #d3bd97, page #f1e6d0, core #fbf5ea, ink #3a2630, lead rose #b8577a / #9a3f63,
+//          accents mustard #d9a441 and teal #5f9a98, terracotta #c0623f, navy #3f4a6b, sage #a3ad85,
+//          shadow tint plum umber rgb(74 40 52).
+// LIGHT    key from the upper left; lit lips on upper-left cut edges; cast shadows fall right and back.
+// LENS     2D: far strip a little soft, big near pieces at the bottom edge blurred, sharp band on the title card.
+// MOTION   cards rise about their base crease (CSS linear() paper spring), far row first; idle is a whisper:
+//          flags and the hanging crate move with wind gusts, the ship rocks, waves drift.
+// LIFE     paper birds, funnel smoke, waves.
+// BANNED   gloss, grey or black shadows, white halos, scaling pop-ins, busy loops.
+import Piece from './Piece.astro';
+import { mound, crown, hill, waves, blob } from './shapes';
+import { rng, shade, mix } from './paperkit.js';
+
+const C = {
+  ink: '#3a2630',
+  page: '#f1e6d0',
+  core: '#fbf5ea',
+  rose: '#b8577a',
+  roseDeep: '#9a3f63',
+  roseLight: '#e3a3b8',
+  mustard: '#d9a441',
+  mustardLight: '#ecc77a',
+  lamp: '#e8b44e',
+  teal: '#5f9a98',
+  tealDeep: '#4b8584',
+  tealLight: '#9cc2bd',
+  terracotta: '#c0623f',
+  navy: '#3f4a6b',
+  navyLight: '#5d6a8e',
+  sage: '#a3ad85',
+  sage2: '#8c9a70',
+  sage3: '#76875f',
+  wood: '#c99d6c',
+  woodDark: '#8a5f3a',
+  trunk: '#8a5a3c',
+};
+
+// ---------- far strip (1600 x 220) ----------
+const FW = 1600;
+const FH = 220;
+
+const hills = [
+  { x: -60, w: 760, h: 118, c: '#c3c8a2', d: 0.05 },
+  { x: 520, w: 700, h: 138, c: '#b1b991', d: 0.0 },
+  { x: 1080, w: 600, h: 112, c: '#c3c8a2', d: 0.1 },
+  { x: 260, w: 560, h: 70, c: mix(C.sage, C.page, 0.2), d: 0.18 },
+  { x: 900, w: 560, h: 64, c: mix(C.sage, C.page, 0.2), d: 0.22 },
+];
+
+const houses = [
+  { x: 150, b: 200, s: 0.85, wall: C.page, roof: C.rose },
+  { x: 330, b: 207, s: 1.0, wall: C.mustardLight, roof: C.navy },
+  { x: 545, b: 203, s: 0.95, wall: C.page, roof: C.terracotta },
+  { x: 652, b: 210, s: 1.1, wall: C.roseLight, roof: C.navy },
+  { x: 785, b: 201, s: 0.9, wall: C.page, roof: C.roseDeep },
+  { x: 905, b: 208, s: 1.05, wall: C.tealLight, roof: C.terracotta },
+  { x: 1015, b: 202, s: 0.9, wall: C.page, roof: C.navy },
+  { x: 1190, b: 206, s: 1.0, wall: C.mustardLight, roof: C.rose },
+  { x: 1400, b: 202, s: 0.9, wall: C.page, roof: C.tealDeep },
+];
+
+const farTrees = [
+  { x: 85, b: 205, s: 1.0, c: C.sage2 },
+  { x: 262, b: 203, s: 0.9, c: C.sage3 },
+  { x: 474, b: 206, s: 1.0, c: C.sage2 },
+  { x: 608, b: 204, s: 0.8, c: C.sage3 },
+  { x: 742, b: 205, s: 0.85, c: C.sage2 },
+  { x: 865, b: 206, s: 0.9, c: C.sage3 },
+  { x: 975, b: 204, s: 0.8, c: C.sage2 },
+  { x: 1105, b: 207, s: 1.05, c: C.sage3 },
+  { x: 1305, b: 205, s: 0.9, c: C.sage2 },
+  { x: 1500, b: 203, s: 1.0, c: C.sage3 },
+];
+
+// leaves and berries inside a crown, seeded
+function leafSet(seed: number, cx: number, cy: number, rx: number, ry: number, n: number) {
+  const r = rng(seed);
+  return Array.from({ length: n }, () => {
+    const a = r() * Math.PI * 2;
+    const k = Math.sqrt(r()) * 0.72;
+    return { x: cx + Math.cos(a) * rx * k, y: cy + Math.sin(a) * ry * k, a: Math.round(r() * 180) };
+  });
+}
+const berryColors = [C.rose, C.mustard, C.core];
+
+// rise order: far row first, left to right with a little jitter
+const jit = rng(11);
+const farDelay = (x: number) => 0.15 + (x / FW) * 0.35 + jit() * 0.08;
+
+// ---------- near strip (1600 x 300) ----------
+const NW = 1600;
+const NH = 300;
+const water = blob(
+  [
+    [372, 152],
+    [560, 142],
+    [800, 148],
+    [1040, 140],
+    [1208, 152],
+    [1240, 232],
+    [1252, 290],
+    [800, 298],
+    [352, 292],
+    [338, 232],
+  ],
+  7,
+  5,
+);
+const nearDelay = (x: number, depth: number) => 0.55 + depth * 0.12 + (x / NW) * 0.2;
+---
+
+<div class="pc-scene">
+
+  <!-- printed on the ground: a lane that winds from the houses down to the harbour (the leading line) -->
+  <svg class="pc-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M58 16 C74 26 92 40 84 56 S44 74 30 92" fill="none" stroke="#efe4cd" stroke-opacity="0.75" stroke-width="30" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+    <path d="M58 16 C74 26 92 40 84 56 S44 74 30 92" fill="none" stroke="#3a2630" stroke-opacity="0.32" stroke-width="2" stroke-dasharray="9 11" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <!-- ===== FAR ROW ===== -->
+  <div class="pc-strip pc-far" aria-hidden="true" data-depth="far" style={`--ratio:${FW}/${FH}`}>
+    <!-- printed ground marks: soft contact pools under each house -->
+    <svg class="pc-ground-print" viewBox={`0 0 ${FW} ${FH}`} preserveAspectRatio="none" focusable="false">
+      <g filter="url(#pc-soft)" fill="#4a2834" opacity="0.22">
+        {houses.map((h) => <ellipse cx={h.x + 40 * h.s} cy={h.b} rx={38 * h.s} ry="3.5" />)}
+        {farTrees.map((t) => <ellipse cx={t.x + 30 * t.s} cy={t.b} rx={16 * t.s} ry="3" />)}
+      </g>
+    </svg>
+
+    {
+      hills.map((hl, i) => (
+        <Piece x={hl.x} y={FH - 12 - hl.h} w={hl.w} h={hl.h} W={FW} H={FH} d={hl.d} cls="pc-hill">
+          <g filter="url(#pc-card)">
+            <path d={hill(0, hl.h, hl.w, hl.h, (i % 2 ? -0.04 : 0.05))} fill={hl.c} stroke={C.ink} stroke-width="2" stroke-linejoin="round" />
+          </g>
+          <g filter="url(#pc-layer)">
+            {leafSet(40 + i, hl.w * 0.5, hl.h * 0.62, hl.w * 0.32, hl.h * 0.22, 7).map((p, k) => (
+              <circle cx={p.x} cy={p.y} r={k % 3 === 0 ? 3.4 : 2.6} fill={k % 2 ? C.core : C.roseLight} />
+            ))}
+          </g>
+        </Piece>
+      ))
+    }
+
+    {
+      farTrees.map((t, i) => {
+        const w = 60 * t.s;
+        const h = 100 * t.s;
+        const lv = leafSet(100 + i, 30, 40, 22, 26, 9);
+        return (
+          <Piece x={t.x} y={t.b - h} w={w} h={h} W={FW} H={FH} d={farDelay(t.x)} cls="pc-tree">
+            <g transform={`scale(${t.s})`}>
+              <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.8" stroke-linejoin="round">
+                <path d="M27 100 L28 60 L32 60 L33 100 Z" fill={C.trunk} />
+                <path d={crown(30, 40, 26, 32, 7, 200 + i)} fill={t.c} />
+              </g>
+              <g filter="url(#pc-layer)">
+                {lv.map((p, k) =>
+                  k < 6 ? (
+                    <ellipse cx={p.x} cy={p.y} rx="5" ry="2.6" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(t.c, 0.32)} />
+                  ) : (
+                    <circle cx={p.x} cy={p.y} r="2.8" fill={berryColors[(i + k) % 3]} />
+                  ),
+                )}
+              </g>
+            </g>
+          </Piece>
+        );
+      })
+    }
+
+    {
+      houses.map((hs, i) => {
+        const w = 76 * hs.s;
+        const h = 86 * hs.s;
+        const side = shade(hs.wall, -0.2);
+        const roofSide = shade(hs.roof, -0.08);
+        return (
+          <Piece x={hs.x} y={hs.b - h} w={w} h={h} W={FW} H={FH} d={farDelay(hs.x) + 0.05} cls="pc-house">
+            <g transform={`scale(${hs.s})`}>
+              <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.7" stroke-linejoin="round">
+                <rect x="54" y="8" width="7" height="20" fill={shade(C.terracotta, -0.15)} />
+                <path d="M47 42 L70 33 L70 77 L47 86 Z" fill={side} />
+                <path d="M4 86 L4 42 L25.5 21 L47 42 L47 86 Z" fill={hs.wall} />
+                <path d="M23 19 L49 44 L72 35 L46 10 Z" fill={roofSide} />
+              </g>
+              <g filter="url(#pc-layer)">
+                <path d="M19 86 V72 a6.5 6.5 0 0 1 13 0 V86 Z" fill={shade(hs.roof, -0.18)} />
+                <rect x="8" y="50" width="9" height="9" rx="1" fill={C.lamp} />
+                <rect x="35" y="50" width="9" height="9" rx="1" fill={C.lamp} />
+                <circle cx="25.5" cy="34" r="3.6" fill={C.lamp} />
+                <path d="M53 52 L62 48.6 L62 58 L53 61.4 Z" fill={C.lamp} />
+                <path d="M12.5 50 V59 M8 54.5 H17 M39.5 50 V59 M35 54.5 H44" stroke={C.ink} stroke-opacity="0.55" stroke-width="1.1" />
+              </g>
+            </g>
+          </Piece>
+        );
+      })
+    }
+  </div>
+
+  <slot />
+
+  <!-- ===== NEAR ROW: the harbour ===== -->
+  <div class="pc-strip pc-near" aria-hidden="true" data-depth="near" style={`--ratio:${NW}/${NH}`}>
+    <!-- printed into the ground: the harbour water, its pale torn fringe, wave marks and contact pools -->
+    <svg class="pc-ground-print" viewBox={`0 0 ${NW} ${NH}`} preserveAspectRatio="none" focusable="false">
+      <path d={water} fill="#e9dfca" transform="translate(-3 -4)" opacity="0.9" />
+      <path d={water} fill="#a9c6c0" />
+      <path d={water} fill="none" stroke="#7fa8a3" stroke-width="1.5" stroke-dasharray="1 5" stroke-linecap="round" transform="translate(4 5) scale(0.995)" />
+      <g fill="none" stroke={C.tealDeep} stroke-opacity="0.35" stroke-width="2" stroke-linecap="round">
+        <path d="M420 196 q10 -7 20 0 q10 7 20 0" />
+        <path d="M1130 186 q10 -7 20 0 q10 7 20 0" />
+        <path d="M560 214 q9 -6 18 0" />
+        <path d="M1100 222 q9 -6 18 0" />
+      </g>
+      <g filter="url(#pc-soft)" fill="#4a2834" opacity="0.24">
+        <ellipse cx="1316" cy="216" rx="84" ry="6" />
+        <ellipse cx="1276" cy="244" rx="15" ry="3" />
+        <ellipse cx="1310" cy="246" rx="14" ry="3" />
+        <ellipse cx="1436" cy="232" rx="14" ry="3" />
+        <ellipse cx="1505" cy="222" rx="24" ry="4" />
+        <ellipse cx="1561" cy="214" rx="20" ry="3.5" />
+        <ellipse cx="66" cy="196" rx="24" ry="4" />
+        <ellipse cx="209" cy="200" rx="34" ry="4" />
+        <ellipse cx="320" cy="262" rx="200" ry="5" />
+      </g>
+    </svg>
+
+    <!-- left shore: a tree and a bush behind the dock -->
+    <Piece x={30} y={196 - 125} w={78} h={125} W={NW} H={NH} d={nearDelay(30, 0)} cls="pc-tree">
+      <g transform="scale(1.3)">
+        <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.6" stroke-linejoin="round">
+          <path d="M27 96 L28 58 L32 58 L33 96 Z" fill={C.trunk} />
+          <path d={crown(30, 38, 27, 32, 8, 31)} fill={C.sage2} />
+        </g>
+        <g filter="url(#pc-layer)">
+          {leafSet(77, 30, 38, 22, 26, 11).map((p, k) =>
+            k < 7 ? (
+              <ellipse cx={p.x} cy={p.y} rx="5.5" ry="2.8" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(C.sage2, 0.32)} />
+            ) : (
+              <circle cx={p.x} cy={p.y} r="3" fill={berryColors[k % 3]} />
+            ),
+          )}
+        </g>
+      </g>
+    </Piece>
+
+    <!-- crane: lifts an app window toward the ship -->
+    <Piece x={150} y={0} w={308} h={200} W={NW} H={NH} d={nearDelay(150, 0)} cls="pc-crane">
+      <g transform="scale(0.8333)">
+        <g filter="url(#pc-card)" stroke={C.ink} stroke-width="2" stroke-linejoin="round">
+          <path d="M66 6 L76 6 L84 40 L58 40 Z" fill={C.roseDeep} />
+          <rect x="20" y="40" width="340" height="12" fill={C.rose} />
+          <rect x="60" y="52" width="22" height="172" fill={C.roseDeep} />
+          <rect x="16" y="52" width="38" height="24" fill={C.navy} />
+          <rect x="50" y="52" width="42" height="30" fill={C.mustard} />
+          <path d="M42 240 L52 222 L90 222 L100 240 Z" fill={C.navy} />
+          <rect x="322" y="52" width="18" height="7" fill={C.navy} />
+        </g>
+        <g fill="none" stroke={C.core} stroke-opacity="0.85" stroke-width="1.6" stroke-linejoin="round">
+          <path d="M62 86 L80 100 L62 114 L80 128 L62 142 L80 156 L62 170 L80 184 L62 198 L80 212" />
+          <path d="M96 42 L108 50 L120 42 L132 50 L144 42 L156 50 L168 42 L180 50 L192 42 L204 50 L216 42 L228 50 L240 42 L252 50 L264 42 L276 50 L288 42 L300 50 L312 42" />
+        </g>
+        <g filter="url(#pc-layer)">
+          <rect x="57" y="58" width="16" height="12" rx="1" fill={C.tealLight} />
+          <path d="M20 58 H50 M20 66 H50" stroke={C.mustard} stroke-width="3" />
+        </g>
+        <path d="M71 8 L24 40 M71 8 L352 40" stroke={C.ink} stroke-width="1.4" fill="none" />
+      </g>
+    </Piece>
+
+    <!-- the hanging app window: a pendulum on its cable -->
+    <Piece x={389} y={49} w={70} h={122} W={NW} H={NH} d={nearDelay(400, 0.4)} cls="pc-hang" name="hang">
+      <path d="M35 0 V78" stroke={C.ink} stroke-width="1.6" />
+      <path d="M35 78 q-5 3 0 7 q5 -4 0 -7" fill="none" stroke={C.ink} stroke-width="1.6" />
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.8" stroke-linejoin="round">
+        <rect x="3" y="84" width="64" height="36" rx="2" fill={C.roseLight} />
+      </g>
+      <g filter="url(#pc-layer)">
+        <rect x="4" y="85" width="62" height="8" fill={shade(C.roseLight, -0.18)} />
+        <circle cx="10" cy="89" r="1.8" fill={C.core} /><circle cx="16" cy="89" r="1.8" fill={C.core} /><circle cx="22" cy="89" r="1.8" fill={C.core} />
+        <rect x="10" y="99" width="34" height="4" rx="2" fill={C.core} />
+        <rect x="10" y="108" width="46" height="4" rx="2" fill={C.core} />
+      </g>
+    </Piece>
+
+    <!-- dock: a plank deck on posts -->
+    <Piece x={120} y={198} w={400} h={66} W={NW} H={NH} d={nearDelay(120, 0.6)} cls="pc-dock">
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.8" stroke-linejoin="round">
+        {[14, 110, 206, 300, 360].map((x) => <rect x={x} y="26" width="10" height="40" fill={C.woodDark} />)}
+        <rect x="0" y="12" width="400" height="14" fill="#a87b4f" />
+        <path d="M8 0 L392 0 L400 12 L0 12 Z" fill={C.wood} />
+      </g>
+      <g stroke={C.ink} stroke-opacity="0.3" stroke-width="1.2">
+        {Array.from({ length: 21 }, (_, i) => <path d={`M${20 + i * 18} 1.5 L${18 + i * 18} 11`} />)}
+      </g>
+    </Piece>
+
+    <!-- lamp at the dock -->
+    <Piece x={124} y={114} w={24} h={86} W={NW} H={NH} d={nearDelay(124, 0.7)} cls="pc-lamp">
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.5" stroke-linejoin="round">
+        <rect x="10" y="22" width="4" height="58" fill={C.navy} />
+        <rect x="6" y="78" width="12" height="8" fill={C.navy} />
+        <path d="M4 8 L20 8 L18 24 L6 24 Z" fill={C.mustardLight} />
+        <path d="M2 8 L12 0 L22 8 Z" fill={C.navy} />
+      </g>
+    </Piece>
+
+    <!-- crates on the dock -->
+    <Piece x={250} y={136} w={100} h={64} W={NW} H={NH} d={nearDelay(250, 0.8)} cls="pc-crates">
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.7" stroke-linejoin="round">
+        <rect x="0" y="22" width="44" height="42" fill={C.wood} />
+        <rect x="50" y="30" width="34" height="34" rx="6" fill={C.mustard} />
+        <rect x="6" y="0" width="34" height="22" fill={C.terracotta} />
+      </g>
+      <g filter="url(#pc-layer)" fill="none" stroke-width="2.4">
+        <path d="M5 27 L39 59 M39 27 L5 59" stroke={shade(C.wood, -0.25)} />
+        <path d="M50 40 H84 M50 54 H84" stroke={C.navy} />
+        <path d="M11 6 H35 M11 16 H35" stroke={shade(C.terracotta, 0.35)} />
+      </g>
+    </Piece>
+
+    <!-- checklist board: two ticks done, one still open -->
+    <Piece x={462} y={124} w={52} h={76} W={NW} H={NH} d={nearDelay(462, 0.9)} cls="pc-board">
+      <path d="M14 46 L6 76 M38 46 L46 76 M26 46 V74" stroke={C.woodDark} stroke-width="3" stroke-linecap="round" />
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.6" stroke-linejoin="round">
+        <rect x="4" y="3" width="44" height="52" rx="2" fill={C.page} />
+        <rect x="18" y="0" width="16" height="7" rx="1.5" fill={C.navy} />
+      </g>
+      <g>
+        {[17, 30, 43].map((y, k) => (
+          <g>
+            <rect x="10" y={y - 4} width="8" height="8" fill={C.core} stroke={C.ink} stroke-width="1.1" />
+            {k < 2 && <path d={`M10.5 ${y} l3 3 l5.5 -7`} fill="none" stroke={C.roseDeep} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />}
+            <rect x="22" y={y - 1.5} width="20" height="3" rx="1.5" fill={C.ink} fill-opacity="0.45" />
+          </g>
+        ))}
+      </g>
+    </Piece>
+
+    <!-- back wave: behind the ship -->
+    <Piece x={420} y={226} w={820} h={42} W={NW} H={NH} d={nearDelay(420, 1)} cls="pc-wave" name="wave-back">
+      <g filter="url(#pc-card)">
+        <path d={waves(820, 42, 42, 6, 3)} fill={C.tealLight} stroke={C.ink} stroke-width="1.6" stroke-linejoin="round" />
+      </g>
+    </Piece>
+
+    <!-- funnel smoke: three paper puffs -->
+    <div class="pc-smoke" style="left:43.75%;top:-5%;width:3%;height:32%">
+      <span></span><span></span><span></span>
+    </div>
+
+    <!-- the cargo ship: hull, cabin and a deck stacked with app windows -->
+    <Piece x={600} y={30} w={440} h={228} W={NW} H={NH} d={nearDelay(600, 1.1)} cls="pc-ship" name="ship">
+      <defs>
+        <clipPath id="pc-hull-clip"><path d="M10 150 L408 150 L436 130 L410 222 L50 222 Z" /></clipPath>
+      </defs>
+      <path d="M400 150 V68 M400 70 L436 130" stroke={C.ink} stroke-width="2.4" fill="none" />
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="2" stroke-linejoin="round">
+        <path d="M112 90 L114 42 L134 42 L136 90 Z" fill={C.navy} />
+        <rect x="111" y="36" width="26" height="7" fill={C.rose} />
+        <rect x="36" y="96" width="96" height="54" fill={C.page} />
+        <rect x="48" y="72" width="64" height="18" fill={C.page} />
+        <rect x="44" y="65" width="72" height="8" fill={C.roseDeep} />
+        <rect x="30" y="88" width="108" height="9" fill={C.roseDeep} />
+        <rect x="150" y="100" width="90" height="50" rx="2" fill={C.mustard} />
+        <rect x="242" y="100" width="90" height="50" rx="2" fill={C.teal} />
+        <rect x="196" y="52" width="90" height="48" rx="2" fill={C.terracotta} />
+        <rect x="334" y="112" width="62" height="38" rx="2" fill={C.navyLight} />
+        <path d="M400 72 L428 79 L400 86 Z" fill={C.rose} />
+        <path d="M10 150 L408 150 L436 130 L410 222 L50 222 Z" fill={C.rose} />
+      </g>
+      <g clip-path="url(#pc-hull-clip)">
+        <rect x="0" y="160" width="440" height="11" fill={C.page} />
+        <rect x="0" y="206" width="440" height="20" fill={C.navy} />
+      </g>
+      <path d="M10 150 L408 150 L436 130 L410 222 L50 222 Z" fill="none" stroke={C.ink} stroke-width="2" stroke-linejoin="round" />
+      <g filter="url(#pc-layer)">
+        <rect x="113" y="52" width="22" height="7" fill={C.page} />
+        {[44, 66, 88, 108].map((x) => <rect x={x} y="106" width="14" height="12" rx="1" fill={C.tealLight} />)}
+        <rect x="54" y="76" width="52" height="8" rx="1" fill={C.tealLight} />
+        {[80, 132, 184, 236, 288, 340].map((x) => (
+          <g>
+            <circle cx={x} cy="188" r="6.5" fill={C.page} stroke={C.ink} stroke-width="1.5" />
+            <circle cx={x} cy="188" r="3.4" fill={C.tealLight} />
+          </g>
+        ))}
+        <!-- app windows: a title bar with three dots, then lines of content -->
+        {[
+          { x: 150, y: 100, w: 90, c: C.mustard },
+          { x: 242, y: 100, w: 90, c: C.teal },
+          { x: 196, y: 52, w: 90, c: C.terracotta },
+          { x: 334, y: 112, w: 62, c: C.navyLight },
+        ].map((b) => (
+          <g>
+            <rect x={b.x + 1} y={b.y + 1} width={b.w - 2} height="9" fill={shade(b.c, -0.2)} />
+            <circle cx={b.x + 7} cy={b.y + 5.5} r="1.9" fill={C.core} />
+            <circle cx={b.x + 13} cy={b.y + 5.5} r="1.9" fill={C.core} />
+            <circle cx={b.x + 19} cy={b.y + 5.5} r="1.9" fill={C.core} />
+          </g>
+        ))}
+        <g fill={C.core} fill-opacity="0.85">
+          <rect x="158" y="117" width="46" height="4" rx="2" /><rect x="158" y="126" width="64" height="4" rx="2" /><rect x="158" y="135" width="36" height="4" rx="2" />
+          <rect x="250" y="117" width="30" height="22" rx="2" /><rect x="286" y="117" width="38" height="4" rx="2" /><rect x="286" y="126" width="30" height="4" rx="2" /><rect x="286" y="135" width="36" height="4" rx="2" />
+          <rect x="342" y="128" width="40" height="4" rx="2" /><rect x="342" y="137" width="28" height="4" rx="2" />
+        </g>
+        <path d="M228 70 l-9 9 l9 9 M254 70 l9 9 l-9 9 M246 67 l-10 24" fill="none" stroke={C.core} stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M405 76 l4 4 l7 -7" fill="none" stroke={C.core} stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </Piece>
+
+    <!-- middle wave: in front of the hull -->
+    <Piece x={470} y={242} w={720} h={48} W={NW} H={NH} d={nearDelay(470, 1.3)} cls="pc-wave" name="wave-mid">
+      <g filter="url(#pc-card)">
+        <path d={waves(720, 48, 48, 7, 8)} fill="#78aaa6" stroke={C.ink} stroke-width="1.7" stroke-linejoin="round" />
+      </g>
+      <g fill={C.core} fill-opacity="0.7">
+        {[60, 210, 380, 540, 660].map((x) => <rect x={x} y="24" width="22" height="3" rx="1.5" />)}
+      </g>
+    </Piece>
+
+    <!-- right shore: the server house, real people waiting, a sign, trees -->
+    <Piece x={1222} y={200} w={56} h={34} W={NW} H={NH} d={nearDelay(1222, 0.5)} cls="pc-bush">
+      <g filter="url(#pc-card)">
+        <path d={mound(0, 34, 56, 34, 5, 12)} fill={C.sage3} stroke={C.ink} stroke-width="1.6" stroke-linejoin="round" />
+      </g>
+      <g filter="url(#pc-layer)">
+        <circle cx="16" cy="18" r="3" fill={C.rose} /><circle cx="30" cy="12" r="3" fill={C.mustard} /><circle cx="42" cy="20" r="3" fill={C.core} />
+      </g>
+    </Piece>
+
+    <Piece x={1236} y={66} w={160} h={150} W={NW} H={NH} d={nearDelay(1236, 0.3)} cls="pc-server">
+      <path d="M134 36 V4" stroke={C.ink} stroke-width="2" />
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.9" stroke-linejoin="round">
+        <path d="M8 48 L112 48 L154 32 L50 32 Z" fill={C.rose} />
+        <path d="M112 48 L154 32 L154 132 L112 150 Z" fill="#313a55" />
+        <rect x="8" y="48" width="104" height="102" fill={C.navy} />
+      </g>
+      <g filter="url(#pc-layer)">
+        {[60, 82].map((y) => (
+          <g>
+            <rect x="18" y={y} width="84" height="14" rx="1.5" fill={C.navyLight} />
+            <circle cx="26" cy={y + 7} r="2.4" fill={C.lamp} />
+            <circle cx="34" cy={y + 7} r="2.4" fill={C.tealLight} />
+            <rect x="46" y={y + 5.5} width="48" height="3" rx="1.5" fill={C.navy} />
+          </g>
+        ))}
+        <rect x="46" y="110" width="28" height="40" fill={C.lamp} />
+        <circle cx="68" cy="131" r="1.8" fill={C.ink} />
+        <path d="M122 70 L146 61 M122 82 L146 73 M122 94 L146 85" stroke={C.navyLight} stroke-width="3" stroke-linecap="round" />
+      </g>
+    </Piece>
+
+    <Piece x={1370} y={70} w={30} h={16} W={NW} H={NH} d={nearDelay(1370, 0.4)} cls="pc-flag" name="flag">
+      <g filter="url(#pc-card)">
+        <path d="M0 1 L29 8 L0 15 Z" fill={C.roseDeep} stroke={C.ink} stroke-width="1.4" stroke-linejoin="round" />
+      </g>
+    </Piece>
+
+    <Piece x={1262} y={192} w={30} h={52} W={NW} H={NH} d={nearDelay(1262, 0.9)} cls="pc-person">
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.5" stroke-linejoin="round">
+        <path d="M21 25 L28 9" stroke="#d9a07c" stroke-width="4.5" stroke-linecap="round" />
+        <rect x="8" y="40" width="4" height="12" fill={C.navy} />
+        <rect x="14" y="40" width="4" height="12" fill={C.navy} />
+        <path d="M5 20 L21 20 L23 42 L3 42 Z" fill={C.mustard} />
+        <circle cx="13" cy="11" r="8" fill="#d9a07c" />
+        <path d="M5.5 9 a8 8 0 0 1 15 0 q-7 -3 -15 0 Z" fill="#4a2c22" />
+      </g>
+    </Piece>
+
+    <Piece x={1296} y={198} w={28} h={48} W={NW} H={NH} d={nearDelay(1296, 0.95)} cls="pc-person">
+      <g transform="scale(0.92)" filter="url(#pc-card)" stroke={C.ink} stroke-width="1.5" stroke-linejoin="round">
+        <rect x="8" y="40" width="4" height="12" fill={C.navy} />
+        <rect x="14" y="40" width="4" height="12" fill={C.navy} />
+        <path d="M5 20 L21 20 L24 44 L2 44 Z" fill={C.teal} />
+        <circle cx="13" cy="11" r="8" fill="#a8714f" />
+        <circle cx="13" cy="2.5" r="3.6" fill="#2f1d18" />
+        <path d="M5 10 a8 8 0 0 1 16 0 q-8 -4 -16 0 Z" fill="#2f1d18" />
+      </g>
+    </Piece>
+
+    <Piece x={1410} y={160} w={50} h={72} W={NW} H={NH} d={nearDelay(1410, 0.85)} cls="pc-sign">
+      <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.6" stroke-linejoin="round">
+        <rect x="22" y="12" width="5" height="60" fill={C.woodDark} />
+        <path d="M2 6 L38 6 L48 16 L38 26 L2 26 Z" fill={C.page} />
+      </g>
+      <g filter="url(#pc-layer)">
+        <path d="M10 22 V15 L16 10 L22 15 V22 Z" fill={C.rose} />
+        <rect x="27" y="14" width="10" height="3" rx="1.5" fill={C.ink} fill-opacity="0.5" />
+      </g>
+    </Piece>
+
+    {
+      [
+        { x: 1466, b: 222, s: 1.2, c: C.sage2, seed: 61 },
+        { x: 1530, b: 214, s: 1.0, c: C.sage3, seed: 62 },
+      ].map((t) => (
+        <Piece x={t.x} y={t.b - 100 * t.s} w={60 * t.s} h={100 * t.s} W={NW} H={NH} d={nearDelay(t.x, 0.2)} cls="pc-tree">
+          <g transform={`scale(${t.s})`}>
+            <g filter="url(#pc-card)" stroke={C.ink} stroke-width="1.6" stroke-linejoin="round">
+              <path d="M27 100 L28 60 L32 60 L33 100 Z" fill={C.trunk} />
+              <path d={crown(30, 40, 26, 32, 7, t.seed)} fill={t.c} />
+            </g>
+            <g filter="url(#pc-layer)">
+              {leafSet(t.seed + 9, 30, 40, 22, 26, 10).map((p, k) =>
+                k < 6 ? (
+                  <ellipse cx={p.x} cy={p.y} rx="5" ry="2.6" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(t.c, 0.32)} />
+                ) : (
+                  <circle cx={p.x} cy={p.y} r="2.8" fill={berryColors[k % 3]} />
+                ),
+              )}
+            </g>
+          </g>
+        </Piece>
+      ))
+    }
+
+    <!-- front wave and big near bushes: soft, like a macro lens -->
+    <Piece x={360} y={252} w={920} h={46} W={NW} H={NH} d={nearDelay(360, 1.6)} cls="pc-wave pc-near-blur" name="wave-front">
+      <g filter="url(#pc-card)">
+        <path d={waves(920, 46, 56, 7, 21)} fill={C.tealDeep} stroke={C.ink} stroke-width="1.8" stroke-linejoin="round" />
+      </g>
+    </Piece>
+
+    <Piece x={-50} y={182} w={230} h={120} W={NW} H={NH} d={nearDelay(0, 1.7)} cls="pc-bush pc-near-blur">
+      <g filter="url(#pc-card)">
+        <path d={mound(0, 120, 230, 120, 7, 4)} fill={C.sage2} stroke={C.ink} stroke-width="2" stroke-linejoin="round" />
+      </g>
+      <g filter="url(#pc-layer)">
+        {leafSet(13, 115, 70, 90, 38, 12).map((p, k) =>
+          k < 8 ? (
+            <ellipse cx={p.x} cy={p.y} rx="11" ry="5" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(C.sage2, 0.3)} />
+          ) : (
+            <circle cx={p.x} cy={p.y} r="6" fill={berryColors[k % 3]} />
+          ),
+        )}
+      </g>
+    </Piece>
+
+    <Piece x={1440} y={172} w={230} h={130} W={NW} H={NH} d={nearDelay(1600, 1.7)} cls="pc-bush pc-near-blur">
+      <g filter="url(#pc-card)">
+        <path d={mound(0, 130, 230, 130, 7, 9)} fill={C.sage3} stroke={C.ink} stroke-width="2" stroke-linejoin="round" />
+      </g>
+      <g filter="url(#pc-layer)">
+        {leafSet(17, 115, 76, 90, 40, 12).map((p, k) =>
+          k < 8 ? (
+            <ellipse cx={p.x} cy={p.y} rx="11" ry="5" transform={`rotate(${p.a} ${p.x} ${p.y})`} fill={shade(C.sage3, 0.3)} />
+          ) : (
+            <circle cx={p.x} cy={p.y} r="6" fill={berryColors[(k + 1) % 3]} />
+          ),
+        )}
+      </g>
+    </Piece>
+  </div>
+
+  <!-- paper birds crossing above the far row -->
+  <div class="pc-birds" aria-hidden="true">
+    <svg class="pc-bird" viewBox="0 0 30 14" focusable="false"><path d="M1 6 Q8 0 15 8 Q22 0 29 6 Q22 4 15 12 Q8 4 1 6 Z" fill={C.ink} fill-opacity="0.78" /></svg>
+    <svg class="pc-bird pc-bird-2" viewBox="0 0 30 14" focusable="false"><path d="M1 6 Q8 0 15 8 Q22 0 29 6 Q22 4 15 12 Q8 4 1 6 Z" fill={C.roseDeep} fill-opacity="0.85" /></svg>
+  </div>
+</div>

@@ -1,0 +1,28 @@
+---
+// One standing paper card in a hero strip. It is its own small SVG, placed in the strip's units,
+// so its rise (a turn about its base crease) runs on the compositor and costs no repaint.
+import { at } from './shapes';
+
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  W: number;
+  H: number;
+  d?: number; // rise delay in seconds
+  cls?: string;
+  name?: string; // data-piece name, used by the motion script
+}
+const { x, y, w, h, W, H, d = 0, cls = '', name } = Astro.props;
+---
+
+<svg
+  class={`pc-piece ${cls}`}
+  viewBox={`0 0 ${w} ${h}`}
+  style={`${at(x, y, w, h, W, H)};--d:${d.toFixed(2)}s`}
+  data-piece={name}
+  aria-hidden="true"
+  focusable="false"
+  overflow="visible"
+><slot /></svg>
