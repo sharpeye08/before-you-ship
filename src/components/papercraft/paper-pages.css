@@ -26,11 +26,12 @@
 .pc-pagehead { min-height: 68px; --strip-w: var(--read-w); }
 .pc-pagehead.is-wide { --strip-w: var(--wide-w); }
 @media (min-width: 1024px) {
-  .pc-pagehead { min-height: 0; }
+  /* Room for the nav above the strip. Padding, not a margin on the strip: a margin would pass through the
+     header and push the whole header (and the nav inside it) down the page. */
+  .pc-pagehead { min-height: 0; padding-top: 58px; }
   .pc-mini {
     display: block;
     width: min(100% - 64px, var(--strip-w)); /* 64px: the frame's side padding */
-    margin-top: 58px;
     clip-path: inset(-60px 0 -30px 0); /* hills stop at the strip's sides, so its edges line up with the page below */
   }
 }
