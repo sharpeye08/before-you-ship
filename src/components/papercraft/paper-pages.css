@@ -18,7 +18,14 @@
 /* ---------- page header strip and frame ---------- */
 
 .pc-pagehead { position: relative; overflow: clip; padding-bottom: 6px; }
-.pc-mini { --minh: 104px; margin-top: 58px; }
+/* The house strip only shows on wide screens. On phones and tablets the lesson title comes first. */
+.pc-mini { display: none; }
+.pc-pagehead { min-height: 68px; }
+@media (min-width: 1024px) {
+  /* a short centred row (about 90px tall), not the full width of the screen */
+  .pc-mini { display: block; width: min(108%, 860px); margin-top: 58px; }
+  .pc-pagehead { min-height: 0; }
+}
 
 .pc-frame { padding: 10px 16px 64px; }
 @media (min-width: 640px) { .pc-frame { padding-inline: 32px; } }

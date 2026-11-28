@@ -4,15 +4,41 @@
 import PaperLayout from '../../../layouts/PaperLayout.astro';
 import HeroScene from '../../../components/papercraft/HeroScene.astro';
 import PaperIcon from '../../../components/papercraft/PaperIcon.astro';
+import PaperQuiz from '../../../components/papercraft/PaperQuiz.astro';
 import { tornClip } from '../../../components/papercraft/shapes';
 import { BASE, to } from '../../../components/papercraft/paths';
 import { SITE } from '../../../config';
-import { getSummaries, groupByLevel } from '../../../lib/lessons';
+import { getLessons, getSummaries, groupByLevel, issueUrl } from '../../../lib/lessons';
+import { plain } from '../../../lib/extract';
 
 const lessons = await getSummaries();
 const levels = groupByLevel(lessons);
 const first = lessons[0];
 const firstHref = to(`/lessons/${first ? first.slug : 'what-happens-when-you-open-a-website'}`);
+
+// "One lesson": lesson 1's first section and its first three quiz questions (same as the main home page).
+const all = await getLessons();
+const demo = all.find((l) => l.id === 'what-happens-when-you-open-a-website') ?? all[0];
+const firstSection = (demo.body ?? '').replace(/\r\n/g, '\n').split(/\n## /)[1] ?? '';
+const demoHeading = firstSection.split('\n')[0].trim();
+const demoParas = firstSection
+  .split('\n\n')
+  .slice(1)
+  .map((p) => plain(p.trim()))
+  .filter((p) => p && !p.startsWith('#'))
+  .slice(0, 3);
+const demoQuiz = demo.data.quiz.slice(0, 3);
+const hours = Math.round(lessons.reduce((sum, l) => sum + l.minutes, 0) / 60);
+
+const faq = [
+  { q: 'What does "ship" mean?', a: 'To ship an app means to put it online so real people can use it. These lessons cover what to check before that day.' },
+  { q: 'Do I need to know how to code?', a: 'No. Level 1 starts from zero. Each lesson explains a new word the first time it uses it.' },
+  { q: 'Is it really free?', a: `Yes. All ${lessons.length} lessons are free, with no login and no paywall. The project is open source on GitHub.` },
+  { q: 'Where is my progress saved?', a: 'Only in your own browser. There are no accounts. If you clear your browser data, your progress is deleted too.' },
+  { q: 'How long does it take?', a: `Most lessons take 10 to 20 minutes and end with a short quiz. All ${lessons.length} lessons take about ${hours} hours.` },
+  { q: 'I build with AI. Why learn this?', a: 'Your AI tool writes code fast, but it does not know your users, your costs or your risks. These lessons help you read what it makes and find the problems before your users do.' },
+  { q: 'Can I skip ahead?', a: 'Yes. Take the short placement quiz, or open any level in the lesson list.' },
+];
 
 const levelIcons = ['foundations', 'builder', 'shipping', 'reliability', 'systems'] as const;
 
@@ -96,6 +122,28 @@ const bandClip = tornClip({ top: false, bottom: true, depth: 8, steps: 56, seed:
         </div>
       </section>
 
+      <!-- One lesson: lesson 1's opening on a paper sheet, with its real quiz beside it -->
+      <section id="lesson" class="pc-section" aria-labelledby="lesson-title">
+        <div class="pc-wrap">
+          <div class="pc-center">
+            <h2 id="lesson-title" class="pc-h2">One lesson. One real problem.</h2>
+            <p class="pc-lede">Each lesson starts from a problem you can meet in a real app. It ends with a short quiz. Try one now.</p>
+          </div>
+          <div class="pc-demo">
+            <article class="pc-sheet pc-demo-read pc-fold">
+              <p class="pc-label">Lesson 1</p>
+              <h3>{demo.data.title}</h3>
+              <h4>{demoHeading}</h4>
+              {demoParas.map((p) => <p>{p}</p>)}
+              <a class="pc-link" href={to(`/lessons/${demo.id}`)}>Keep reading</a>
+            </article>
+            <div class="pc-demo-quiz pc-fold" style="--fd:0.08s">
+              <PaperQuiz questions={demoQuiz} />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Tools: tag cards -->
       <section id="tools" class="pc-section" aria-labelledby="tools-title">
         <div class="pc-wrap">
@@ -111,6 +159,28 @@ const bandClip = tornClip({ top: false, bottom: true, depth: 8, steps: 56, seed:
                   <p>{t.text}</p>
                   <span class="pc-go">{t.go}</span>
                 </a>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+      <!-- Questions: folded paper notes that open -->
+      <section id="faq" class="pc-section" aria-labelledby="faq-title">
+        <div class="pc-wrap pc-faq">
+          <div>
+            <h2 id="faq-title" class="pc-h2">Questions people ask.</h2>
+            <p class="pc-lede">Something else? <a class="pc-link" href={issueUrl(SITE.githubRepo)} target="_blank" rel="noopener noreferrer">Ask on GitHub</a>.</p>
+          </div>
+          <div class="pc-sheet pc-faq-list">
+            {
+              faq.map((f) => (
+                <details class="pc-faq-item">
+                  <summary>
+                    <span>{f.q}</span>
+                    <span class="pc-faq-plus" aria-hidden="true">+</span>
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
               ))
             }
           </div>

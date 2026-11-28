@@ -326,3 +326,27 @@ a { color: inherit; }
 }
 @keyframes pc-fly { from { transform: translateX(-40px); } to { transform: translateX(calc(100vw + 40px)); } }
 @keyframes pc-flap { from { scale: 1 1; } to { scale: 1 0.55; } }
+
+/* one lesson: the opening of lesson 1 on a sheet, its real quiz beside it */
+.pc-demo { display: grid; gap: 1.25rem; margin-top: 2.5rem; align-items: start; }
+@media (min-width: 960px) { .pc-demo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem; } }
+.pc-demo-read { padding: clamp(1.25rem, 4vw, 2.2rem); }
+.pc-demo-read h3 { margin: 0.3rem 0 0; font-size: 1.45rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.015em; }
+.pc-demo-read h4 { margin: 1.4rem 0 0.4rem; font-size: 1.1rem; font-weight: 750; }
+.pc-demo-read p:not(.pc-label) { margin: 0 0 0.9rem; line-height: 1.65; color: var(--ink-2); }
+.pc-demo-read .pc-link { display: inline-block; margin-top: 0.4rem; }
+
+/* questions: heading on the left, folded notes on the right */
+.pc-faq { display: grid; gap: 2rem; }
+@media (min-width: 960px) { .pc-faq { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; } }
+.pc-faq-list { padding: 0.4rem clamp(1rem, 3vw, 1.75rem); }
+.pc-faq-item + .pc-faq-item { border-top: 1.5px dashed rgb(var(--shadow) / 0.3); }
+.pc-faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.05rem 0; font-size: 1.08rem; font-weight: 700; cursor: pointer; list-style: none;
+}
+.pc-faq-item summary::-webkit-details-marker { display: none; }
+.pc-faq-plus { flex: none; font-size: 1.6rem; line-height: 1; color: var(--rose-deep); transition: rotate 0.2s; }
+.pc-faq-item[open] .pc-faq-plus { rotate: 45deg; }
+.pc-faq-item p { margin: 0 0 1.1rem; max-width: 62ch; line-height: 1.6; color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) { .pc-faq-plus { transition: none; } }

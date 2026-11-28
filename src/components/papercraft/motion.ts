@@ -1,4 +1,4 @@
-// Client code for the papercraft preview: paper fibre tiles, hero parallax and wind.
+// Client code for the papercraft preview: paper fibre tiles, scroll parallax and wind.
 // The loop runs only while the hero is on screen, and not at all when the reader asks for less motion.
 import { paperSheet, windSway } from './paperkit.js';
 
@@ -24,32 +24,10 @@ export function initPapercraft() {
   if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const far = hero.querySelector<HTMLElement>('.pc-far');
-  const near = hero.querySelector<HTMLElement>('.pc-near');
   const piece = (n: string) => hero.querySelector<SVGElement>(`[data-piece="${n}"]`);
   const flag = piece('flag');
   const hang = piece('hang');
   const waves = ['wave-back', 'wave-mid', 'wave-front'].map(piece);
-
-  // pointer parallax on mouse and pen only; scroll parallax everywhere
-  let tx = 0;
-  let ty = 0;
-  let px = 0;
-  let py = 0;
-  if (matchMedia('(pointer: fine)').matches) {
-    hero.addEventListener(
-      'pointermove',
-      (e) => {
-        const r = hero.getBoundingClientRect();
-        tx = (e.clientX - r.left) / r.width - 0.5;
-        ty = (e.clientY - r.top) / r.height - 0.5;
-      },
-      { passive: true },
-    );
-    hero.addEventListener('pointerleave', () => {
-      tx = 0;
-      ty = 0;
-    });
-  }
 
   let raf = 0;
   let last = 0;
@@ -60,12 +38,9 @@ export function initPapercraft() {
     const dt = last ? Math.min(0.05, Math.max(0, (now - last) / 1000)) : 0; // clamp: never a negative step
     last = now;
     time += dt;
-    const k = 1 - Math.exp(-dt * 4);
-    px += (tx - px) * k;
-    py += (ty - py) * k;
     const sy = Math.min(window.scrollY, window.innerHeight);
-    if (far) far.style.transform = `translate3d(${(-px * 8).toFixed(2)}px, ${(sy * 0.12 - py * 4).toFixed(2)}px, 0)`;
-    if (near) near.style.transform = `translate3d(${(-px * 18).toFixed(2)}px, ${(-py * 4).toFixed(2)}px, 0)`;
+    // scroll parallax only: the far row drifts down a little as the hero scrolls away
+    if (far) far.style.transform = `translate3d(0, ${(sy * 0.12).toFixed(2)}px, 0)`;
 
     // wind: gust fronts cross the harbour, so neighbours move one after another (windSway from the kit).
     // It fades in after the cards have risen. Idle is a whisper.
