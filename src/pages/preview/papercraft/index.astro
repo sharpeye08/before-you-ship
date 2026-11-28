@@ -5,6 +5,7 @@ import PaperLayout from '../../../layouts/PaperLayout.astro';
 import HeroScene from '../../../components/papercraft/HeroScene.astro';
 import PaperIcon from '../../../components/papercraft/PaperIcon.astro';
 import PaperQuiz from '../../../components/papercraft/PaperQuiz.astro';
+import PaperStar from '../../../components/papercraft/PaperStar.astro';
 import { tornClip } from '../../../components/papercraft/shapes';
 import { BASE, to } from '../../../components/papercraft/paths';
 import { SITE } from '../../../config';
@@ -56,7 +57,10 @@ const bandClip = tornClip({ top: false, bottom: true, depth: 8, steps: 56, seed:
   <header class="pc-hero" slot="hero">
       <div class="pc-top">
         <a href={BASE} class="pc-sheet pc-brand">Before you ship</a>
-        <a href={to('/lessons')} class="pc-btn pc-btn-sm">All lessons</a>
+        <div class="pc-top-end">
+          <PaperStar />
+          <a href={to('/lessons')} class="pc-btn pc-btn-sm">All lessons</a>
+        </div>
       </div>
 
       <HeroScene>

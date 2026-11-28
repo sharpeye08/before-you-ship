@@ -8,6 +8,7 @@ import '../styles/space.css';
 import '../styles/reading.css';
 import Sky from '../components/space/Sky';
 import { SITE } from '../config';
+import StarLink from '../components/space/StarLink.astro';
 import { issueUrl } from '../lib/lessons';
 
 interface Props {
@@ -56,7 +57,10 @@ const repoUrl = `https://github.com/${SITE.githubRepo}`;
     <header data-appbar class="pill-bar fixed inset-x-0 top-4 z-50 flex justify-center px-3">
       <div class="glass flex w-full max-w-[680px] items-center justify-between rounded-full p-1.5">
         <a href="/" class="flex h-9 items-center px-4 font-semibold tracking-tight">Before you ship</a>
-        <a href="/lessons" class="flex h-9 items-center rounded-full px-4 text-sm hover:bg-white/8">All lessons</a>
+        <div class="flex items-center">
+          <StarLink />
+          <a href="/lessons" class="flex h-9 items-center rounded-full px-4 text-sm hover:bg-white/8">All lessons</a>
+        </div>
       </div>
     </header>
 

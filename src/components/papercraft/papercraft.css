@@ -350,3 +350,10 @@ a { color: inherit; }
 .pc-faq-item[open] .pc-faq-plus { rotate: 45deg; }
 .pc-faq-item p { margin: 0 0 1.1rem; max-width: 62ch; line-height: 1.6; color: var(--ink-2); }
 @media (prefers-reduced-motion: reduce) { .pc-faq-plus { transition: none; } }
+
+/* star on GitHub: a quiet paper button; the star fills rose on hover */
+.pc-top-end { display: flex; align-items: center; gap: 8px; }
+.pc-star { gap: 0.4em; }
+.pc-star svg { flex: none; transition: fill 0.2s; }
+.pc-star:hover svg { fill: var(--rose); stroke: var(--rose-deep); }
+@media (max-width: 639px) { .pc-star-text { display: none; } }

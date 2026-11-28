@@ -10,6 +10,7 @@ import '../components/papercraft/papercraft.css';
 import '../components/papercraft/paper-pages.css';
 import PaperDefs from '../components/papercraft/PaperDefs.astro';
 import MiniScene from '../components/papercraft/MiniScene.astro';
+import PaperStar from '../components/papercraft/PaperStar.astro';
 import { tornClip } from '../components/papercraft/shapes';
 import { BASE, to } from '../components/papercraft/paths';
 import { SITE } from '../config';
@@ -64,7 +65,10 @@ const footClip = tornClip({ top: true, bottom: false, depth: 10, steps: 64, seed
         <header class="pc-pagehead">
           <div class="pc-top">
             <a href={BASE} class="pc-sheet pc-brand">Before you ship</a>
-            <a href={to('/lessons')} class="pc-btn pc-btn-sm">All lessons</a>
+            <div class="pc-top-end">
+              <PaperStar />
+              <a href={to('/lessons')} class="pc-btn pc-btn-sm">All lessons</a>
+            </div>
           </div>
           <MiniScene seed={seed} />
         </header>

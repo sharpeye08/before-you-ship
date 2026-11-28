@@ -8,6 +8,7 @@ import Sky from '../components/space/Sky';
 import QuizDemo from '../components/space/QuizDemo';
 import LessonIndex from '../components/space/LessonIndex';
 import { SITE } from '../config';
+import StarLink from '../components/space/StarLink.astro';
 import { getLessons, getSummaries, groupByLevel, issueUrl } from '../lib/lessons';
 import { extract, glossary, plain } from '../lib/extract';
 
@@ -102,7 +103,10 @@ const pageTitle = `${SITE.name}: know what you're building`;
           <a href="#tools" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">Tools</a>
           <a href="#faq" class="rounded-full px-3 py-1.5 text-sm hover:bg-white/8 hover:text-ink">Questions</a>
         </nav>
-        {first && <a href={`/lessons/${first.slug}`} class="btn btn-light h-9 px-4 text-sm">Start learning</a>}
+        <div class="flex items-center gap-1">
+          <StarLink />
+          {first && <a href={`/lessons/${first.slug}`} class="btn btn-light h-9 px-4 text-sm">Start learning</a>}
+        </div>
       </div>
     </header>
 
