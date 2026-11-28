@@ -29,6 +29,8 @@ interface Props {
 const { title, description = SITE.description, width = 'read', reportTitle, home = false, seed = 1 } = Astro.props;
 const pageTitle = home ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Vercel Web Analytics (cookieless). Its script only exists on Vercel, so other builds leave it out.
+const onVercel = Boolean(process.env.VERCEL);
 const repoUrl = `https://github.com/${SITE.githubRepo}`;
 const footClip = tornClip({ top: true, bottom: false, depth: 10, steps: 64, seed: 8 });
 ---
@@ -46,6 +48,14 @@ const footClip = tornClip({ top: true, bottom: false, depth: 10, steps: 64, seed
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {
+      onVercel && (
+        <>
+          <script is:inline>window.va = window.va || function () {(window.vaq = window.vaq || []).push(arguments);};</script>
+          <script is:inline defer src="/_vercel/insights/script.js" />
+        </>
+      )
+    }
     {
       SITE.cfBeaconToken && (
         <script
