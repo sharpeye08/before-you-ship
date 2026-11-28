@@ -378,8 +378,13 @@
 .pc-p-question::before { content: counter(q) '. '; color: var(--rose-deep); }
 .pc-p-options { display: grid; gap: 0.5rem; }
 .pc-radio.unsure { font-style: italic; }
-.pc-placement > .pc-btn { justify-self: start; }
-@media (max-width: 479px) { .pc-placement > .pc-btn { justify-self: stretch; } }
+.pc-p-submit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+.pc-p-status { margin: 0; font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.pc-p-status.is-warning { color: var(--rose-deep); }
+@media (max-width: 479px) { .pc-p-submit .pc-btn { width: 100%; } }
+/* A question still to answer, after "See my starting point" was pressed too early. */
+.pc-p-list .p-q.is-missing { box-shadow: var(--cut), 0 0 0 3px var(--rose), var(--contact); }
+.pc-p-list .p-q.is-missing .pc-p-question::after { content: ' Not answered yet'; font-size: 0.85rem; font-weight: 600; color: var(--rose-deep); }
 .pc-result { padding: clamp(1.15rem, 4vw, 2rem); scroll-margin-top: 16px; }
 .pc-result-title { margin: 0.2rem 0 0.6rem; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
 .pc-bars { display: grid; gap: 0.9rem; margin: 1.4rem 0; }
