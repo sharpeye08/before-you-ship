@@ -1,7 +1,7 @@
 ---
 title: "Your app restarted and all the likes vanished"
 slug: how-a-computer-runs-your-code
-order: 9
+order: 11
 level: 1
 levelName: Foundations
 concepts: [CPU, Memory, Disk, Process]

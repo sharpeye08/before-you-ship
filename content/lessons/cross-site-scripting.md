@@ -1,7 +1,7 @@
 ---
 title: "A comment that runs code in every visitor's browser"
 slug: cross-site-scripting
-order: 24
+order: 26
 level: 2
 levelName: Builder
 concepts: [Cross-site scripting (XSS), Stored and reflected XSS, Escaping output, HTML sanitization, Content Security Policy]
@@ -257,6 +257,8 @@ Two warnings:
 ---
 
 ## Test your own app in 10 minutes
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 Test only apps that you own.
 

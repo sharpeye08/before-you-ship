@@ -43,14 +43,14 @@ quiz:
         correct: true
     explanation: "A hidden button only changes what the page shows. The server still answers the request if someone sends it. The backend must decide who can delete."
 
-  - question: "You use developer tools to change the headline on a news website. What happened?"
+  - question: "What is the trust boundary in your app?"
     options:
-      - text: "You changed the headline for every visitor"
-      - text: "You changed only the copy of the page in your own browser"
+      - text: "The line between the browser, which the user controls, and the server, which you control"
         correct: true
-      - text: "You hacked the server of the news website"
-      - text: "Nothing changed at all"
-    explanation: "The page in your browser is your own copy. You can change it as you like, but this doesn't change the server or the page for other visitors. Reload the page and the real headline comes back."
+      - text: "The password that users type to log in"
+      - text: "The part of the page that only the admin can see"
+      - text: "The line between the HTML and the CSS of your page"
+    explanation: "On the browser side, the user is in control and can change anything. On the server side, you are in control. So the server must check everything that crosses the line from the browser."
 
   - question: "Your sign-up page checks that the name box isn't empty before it sends the form. Does the server still need to check?"
     options:
@@ -126,7 +126,7 @@ const SECRET_PRIZE_CODE = "SPACE-CHAMP";
 
 In plain English:
 
-1. **Line 1:** a list of the correct answers to the quiz. The page uses it to check each answer.
+1. **Line 1:** a list of the correct answers to the quiz. The page uses it to check each answer. `const` gives a name to a value, and the square brackets `[ ]` hold a list.
 
 2. **Line 2:** a secret code. The page shows it to players who get every answer right.
 
@@ -173,9 +173,9 @@ if (playerAnswer === correctAnswers[0]) {
 
 In plain English:
 
-1. **Line 1:** start with a score of 0.
+1. **Line 1:** start with a score of 0. `let` gives a name to a value that can change later.
 
-2. **Lines 2–4:** if the answer of the player matches the first correct answer, add 1 to the score.
+2. **Lines 2–4:** if the answer of the player matches the first correct answer, add 1 to the score. `===` means "is exactly the same as". `correctAnswers[0]` is the first item in the list, because JavaScript counts list items from 0.
 
 At the end of the game, the browser sends a request to the server. The request says: *"Save this score: 7."* Then the server saves the number on the leaderboard.
 
@@ -264,28 +264,20 @@ Sam can still change things in their browser. But the worst that Sam can do is s
 
 ## Try it yourself
 
-You need a laptop or desktop computer with Chrome.
+You need a laptop or desktop computer with Chrome. In this experiment, you run your own JavaScript on a page, the same way Sam did.
 
-### Experiment 1: Change a website
+### Experiment: Be Sam for a minute
 
-1. Open any news website or a Wikipedia article.
-2. Right-click the big headline and choose **Inspect**.
-3. Developer tools open, on a tab called **Elements**. It shows the HTML of the page, with the line of the headline highlighted.
-4. In that panel, double-click the text of the headline.
-5. Type something new and press Enter.
+1. Open `https://example.com`. This page exists only for examples, so nothing you do there can harm anyone.
+2. Press **Ctrl+Shift+J** on Windows, or **Cmd+Option+J** on Mac. Developer tools open on a tab called **Console**. Here you can type JavaScript, and the page runs it.
+3. Type `let score = 7` and press Enter. The Console may show the word `undefined`. That is normal. You made a score, like the one in the quiz game.
+4. Type `score = 999999` and press Enter. Then type `score` and press Enter. The Console shows 999999.
+5. Type `document.title = "Sam wins"` and press Enter. `document.title` is the name of the page. Look at the name of the tab at the top of the window. It changed.
+6. Reload the page. The tab has its old name again, and your `score` is gone.
 
-The headline on the page changes. You "rewrote" the news!
+Type each line yourself. Chrome can block pasted text in the Console the first time, to protect people from scams. Never paste code from a stranger into the Console.
 
-Now reload the page. The real headline is back.
-
-What happened? You changed only **your copy** of the page, inside your own browser. The server and every other visitor didn't notice. Users can do the same to your frontend.
-
-### Experiment 2: Read the code of a website
-
-1. On any website, press **Ctrl+U** on Windows, or **Cmd+Option+U** on Mac.
-2. A new tab opens with the HTML of the page.
-
-Everything in that tab came to your browser. Any visitor can read it. Before you put something in your frontend, ask yourself: *"Am I OK with every visitor reading this?"*
+What happened? You ran your own code and changed numbers inside your own browser. The server and every other visitor didn't notice. A player can do the same to the frontend of your game. That's why the server must count the score.
 
 ---
 
@@ -340,4 +332,6 @@ Everything in that tab came to your browser. Any visitor can read it. Before you
 - [How to use environment variables in Next.js](https://nextjs.org/docs/app/guides/environment-variables): Next.js. Variables starting with `NEXT_PUBLIC_` are put into the JavaScript sent to the browser; others stay on the server.
 - [CWE-602: Client-Side Enforcement of Server-Side Security](https://cwe.mitre.org/data/definitions/602.html): MITRE. The name of the mistake where a server relies on the browser to protect it.
 - [Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html): OWASP. Checks in the browser can be bypassed, so the server must check again.
-- [Chrome keyboard shortcuts](https://support.google.com/chrome/answer/157179): Google Chrome Help. Ctrl+U (Windows) or Cmd+Option+U (Mac) shows the HTML source of a page.
+- [Run JavaScript in the Console](https://developer.chrome.com/docs/devtools/console/javascript): Chrome for Developers. Ctrl+Shift+J (Windows) or Cmd+Option+J (Mac) opens the Console, where you can run statements that change how the page looks or runs.
+- [What are self-XSS attacks?](https://developer.chrome.com/blog/self-xss): Chrome for Developers. Chrome blocks pasting into the Console for new users and shows a warning, to protect them from scams.
+- [Example Domains](https://www.iana.org/help/example-domains): IANA. `example.com` is kept for use in examples and documentation.

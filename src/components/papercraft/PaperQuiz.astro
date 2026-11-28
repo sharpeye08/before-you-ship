@@ -1,0 +1,116 @@
+---
+// The lesson quiz on paper cards. Graded in the browser,
+// options shuffled on every load.
+interface Props {
+  questions: { question: string; options: { text: string; correct?: boolean }[]; explanation: string }[];
+}
+const { questions } = Astro.props;
+
+const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (s: string) => escape(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+---
+
+<section class="pc-sheet pc-quiz" aria-labelledby="quiz-title" data-quiz>
+  <div class="pc-quiz-head">
+    <div>
+      <p class="pc-label">Quiz</p>
+      <h2 id="quiz-title">Check yourself</h2>
+      <p class="pc-muted">{questions.length} quick questions. Pick an answer to see if you're right.</p>
+    </div>
+    <p class="pc-quiz-score" data-score aria-live="polite"></p>
+  </div>
+
+  <ol class="pc-quiz-list">
+    {
+      questions.map((q, qi) => (
+        <li class="pc-quiz-q" data-question>
+          <p class="pc-quiz-question" set:html={fmt(q.question)} />
+          <div class="pc-quiz-options" role="group" aria-label={`Question ${qi + 1} options`}>
+            {q.options.map((o) => (
+              <button type="button" class="pc-quiz-option" data-correct={o.correct ? 'true' : 'false'}>
+                <span class="pc-quiz-mark" aria-hidden="true" />
+                <span set:html={fmt(o.text)} />
+              </button>
+            ))}
+          </div>
+          <p class="pc-quiz-explain" hidden>
+            <strong data-verdict />
+            <span set:html={fmt(q.explanation)} />
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="pc-quiz-foot" data-quiz-foot hidden>
+    <button type="button" class="pc-btn" data-retry>Try again</button>
+  </div>
+</section>
+
+<script>
+  function shuffle<T>(items: T[]): T[] {
+    const a = [...items];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  for (const quiz of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
+    const questions = [...quiz.querySelectorAll<HTMLElement>('[data-question]')];
+    const score = quiz.querySelector<HTMLElement>('[data-score]')!;
+    const foot = quiz.querySelector<HTMLElement>('[data-quiz-foot]')!;
+
+    const update = () => {
+      const answered = questions.filter((q) => q.dataset.answered);
+      const right = answered.filter((q) => q.dataset.answered === 'right').length;
+      score.textContent = answered.length ? `${right} / ${questions.length} correct` : '';
+      foot.hidden = answered.length !== questions.length;
+    };
+
+    const reset = () => {
+      for (const q of questions) {
+        delete q.dataset.answered;
+        const group = q.querySelector<HTMLElement>('.pc-quiz-options')!;
+        const options = shuffle([...group.querySelectorAll<HTMLButtonElement>('button')]);
+        options.forEach((b) => {
+          b.disabled = false;
+          b.classList.remove('is-correct', 'is-wrong');
+          b.removeAttribute('aria-pressed');
+          group.append(b);
+        });
+        q.querySelector<HTMLElement>('.pc-quiz-explain')!.hidden = true;
+      }
+      update();
+    };
+
+    for (const q of questions) {
+      const explain = q.querySelector<HTMLElement>('.pc-quiz-explain')!;
+      const verdict = q.querySelector<HTMLElement>('[data-verdict]')!;
+      q.querySelectorAll<HTMLButtonElement>('.pc-quiz-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (q.dataset.answered) return;
+          const right = btn.dataset.correct === 'true';
+          q.dataset.answered = right ? 'right' : 'wrong';
+          btn.setAttribute('aria-pressed', 'true');
+          q.querySelectorAll<HTMLButtonElement>('.pc-quiz-option').forEach((b) => {
+            b.disabled = true;
+            if (b.dataset.correct === 'true') b.classList.add('is-correct');
+          });
+          if (!right) btn.classList.add('is-wrong');
+          verdict.textContent = right ? 'Correct.' : 'Not quite.';
+          explain.hidden = false;
+          update();
+        });
+      });
+    }
+
+    quiz.querySelector('[data-retry]')!.addEventListener('click', () => {
+      reset();
+      quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    reset();
+  }
+</script>

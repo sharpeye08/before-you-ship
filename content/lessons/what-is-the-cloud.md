@@ -1,7 +1,7 @@
 ---
 title: "There is no cloud. It's someone else's computer"
 slug: what-is-the-cloud
-order: 15
+order: 17
 level: 1
 levelName: Foundations
 concepts: [Cloud providers, AWS, Google Cloud, Azure, Pay-as-you-go, EC2, S3, RDS, Lambda, Serverless]

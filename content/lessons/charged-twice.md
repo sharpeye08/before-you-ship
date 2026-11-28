@@ -1,7 +1,7 @@
 ---
 title: "A customer got charged twice. How?"
 slug: charged-twice
-order: 47
+order: 49
 level: 4
 levelName: Reliability & scale
 concepts: [Race conditions, Check-then-act, Transactions, ACID, Row locks, Unique constraints, Idempotency]
@@ -291,6 +291,8 @@ You can disable the Buy button after the first tap. This helps users, but it's n
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 Do not test this on real customers. Use staging (the copy of your app for testing), with your payment service in test mode.
 

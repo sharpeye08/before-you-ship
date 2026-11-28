@@ -1,8 +1,7 @@
 ---
 // Lesson pages now toggle "Mark as completed" in place; this page stays for old links. Cloudflare Web Analytics counts views of these pages,
 // which gives lesson-completion numbers without custom events.
-import Reading from '../../../layouts/Reading.astro';
-import Icon from '../../../components/Icon.astro';
+import PaperLayout from '../../../layouts/PaperLayout.astro';
 import { getLessons, summarize } from '../../../lib/lessons';
 
 export async function getStaticPaths() {
@@ -16,35 +15,27 @@ export async function getStaticPaths() {
 const { lesson, next, all } = Astro.props;
 ---
 
-<Reading title={`Completed: ${lesson.title}`}>
-  <section class="pt-[6vh] text-center">
-    <div class="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-mint/15 text-mint"><Icon name="check" size={30} /></div>
-    <p class="font-medium">Lesson {lesson.order} complete</p>
-    <h1 class="page-title mt-3">{lesson.title}</h1>
-
-    <div class="card mt-10 p-6 text-left">
-      <div class="mb-3 flex justify-between text-sm">
-        <span>Your progress</span>
-        <span data-count data-all={JSON.stringify(all)}>–</span>
-      </div>
-      <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full w-0 bg-mint transition-[width] duration-400" data-fill></div></div>
+<PaperLayout title={`Completed: ${lesson.title}`} seed={2}>
+  <section class="pc-sheet pc-center-sheet">
+    <p class="pc-label">Lesson {lesson.order} complete</p>
+    <h1 class="pc-page-title">{lesson.title}</h1>
+    <div class="pc-progress">
+      <div class="pc-progress-row"><span>Your progress</span><span data-count data-all={JSON.stringify(all)}>–</span></div>
+      <div class="pc-track"><div class="pc-fill" data-fill></div></div>
     </div>
-
-    <div class="mt-10 flex flex-wrap justify-center gap-3">
+    <div class="pc-btn-row">
       {
         next ? (
-          <a class="btn btn-light h-auto min-h-[46px] py-2.5" href={`/lessons/${next.slug}`}>
-            Next: {next.title} <Icon name="arrow-right" size={18} />
-          </a>
+          <a class="pc-btn pc-btn-primary" href={`/lessons/${next.slug}`}>Next: {next.title}</a>
         ) : (
-          <p class="w-full">That was the last lesson. You've finished the whole course.</p>
+          <p class="pc-intro">That was the last lesson. You've finished the whole course.</p>
         )
       }
-      <a class="btn btn-ghost" href="/lessons">All lessons</a>
+      <a class="pc-btn" href="/lessons">All lessons</a>
     </div>
-    <p class="mt-8 text-sm">Progress is saved only in this browser.</p>
+    <p class="pc-muted">Progress is saved only in this browser.</p>
   </section>
-</Reading>
+</PaperLayout>
 
 <script>
   import { getCompleted } from '../../../lib/progress';

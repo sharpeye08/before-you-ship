@@ -1,7 +1,7 @@
 ---
 title: "You changed your name. Half the app still shows the old one"
 slug: designing-tables
-order: 18
+order: 20
 level: 2
 levelName: Builder
 concepts: [Data modeling, Primary keys, Foreign keys, One-to-many relationships, Many-to-many relationships]
@@ -289,6 +289,8 @@ Before you ask the AI to build a feature that stores data, write the tables down
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Look at your tables.** A **schema** is the description of all your tables and how they connect. Open your database's table view (for example, the Table Editor in Supabase). Or ask your AI: *"Print my database schema: every table, column, primary key and foreign key."*
 2. **Find the copies.** Look for any column with a name, email or picture that is also in another table.

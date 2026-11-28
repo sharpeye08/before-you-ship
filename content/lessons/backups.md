@@ -1,7 +1,7 @@
 ---
 title: "The AI deleted your production database. Now what?"
 slug: backups
-order: 34
+order: 36
 level: 2
 levelName: Builder
 concepts: [Backups, Point-in-time recovery, The 3-2-1 rule, Restore testing, Protecting production from AI agents]
@@ -230,6 +230,8 @@ Now you know three things. The backup works. You know how long a real restore ta
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Find your backups.** Open your database provider's dashboard and find the "Backups" page. Check how often the provider makes backups and how long it keeps them. Check if PITR is on and if uploaded files are included.
 2. **Find your production credentials.** Search the `.env` files on your laptop for the production database's address. If you find it, replace it with the address of a development database.

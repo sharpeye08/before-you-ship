@@ -1,7 +1,7 @@
 ---
 title: "Your API key leaked, and strangers are spending your money"
 slug: api-key-ended-up-public
-order: 19
+order: 21
 level: 2
 levelName: Builder
 concepts: [Secrets, Frontend exposure, Public environment variable prefixes, Git history, Key rotation, Secret scanning]
@@ -252,6 +252,8 @@ None of this replaces the main rule: keep keys out of your code. Secret scanning
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Search your live site.** Open your app online in Chrome and open developer tools. Press **Ctrl+Shift+F** (Windows) or **Cmd+Option+F** (Mac) to search every file that the page loaded.
 2. **Search for each secret.** Search for the first 8 characters of each secret in your `.env`. Also search for `key`, `secret` and `Bearer`. Use your app a little first, so that more files load.

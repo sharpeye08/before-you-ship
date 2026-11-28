@@ -1,7 +1,7 @@
 ---
 title: "Fast with 100 users, frozen at 10,000. The missing index"
 slug: database-indexes
-order: 44
+order: 46
 level: 4
 levelName: Reliability & scale
 concepts: [Indexes, Full table scan, Query speed, EXPLAIN ANALYZE, Write cost of indexes]
@@ -275,6 +275,8 @@ Usually, do not index:
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Find your slowest queries.** If you use Supabase, open the **Query Performance** report in the dashboard. Select a query and open its **Indexes** tab to see suggested indexes. Other providers have similar pages. You can also tell your AI to turn on query logging with times.
 2. **Run `EXPLAIN ANALYZE`** on each slow query in your SQL editor. Look for `Seq Scan` with a large `Rows Removed by Filter`.

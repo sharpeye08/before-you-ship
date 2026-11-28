@@ -1,7 +1,7 @@
 ---
 title: "Stop broken code before it ever goes live"
 slug: ci-cd
-order: 37
+order: 39
 level: 3
 levelName: Shipping
 concepts: [Continuous integration, Continuous deployment, Pipelines, GitHub Actions, Linting, Type checking, Required status checks]
@@ -285,6 +285,8 @@ Put the last few lessons together. Every change follows this path:
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. Add the three scripts to your `package.json`. Run each one on your laptop first, and fix what fails. If your project doesn't use TypeScript, leave out `typecheck`.
 2. Create `.github/workflows/ci.yml` with the workflow above. Commit it and push.

@@ -1,7 +1,7 @@
 ---
 title: "How one line of text can dump your whole database"
 slug: sql-injection
-order: 23
+order: 25
 level: 2
 levelName: Builder
 concepts: [SQL injection, Parameterized queries, ORMs, Raw queries, Allowlists]
@@ -276,6 +276,8 @@ In plain English:
 ---
 
 ## Test your own app in 10 minutes
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 **Test 1: Search your code.** Ask your AI, or search your project, for these:
 

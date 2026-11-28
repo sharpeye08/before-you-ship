@@ -1,7 +1,7 @@
 ---
 title: "The order was saved, but the email never went out"
 slug: outbox-pattern
-order: 62
+order: 64
 level: 5
 levelName: Systems & architecture
 concepts: [Dual writes, Transactional outbox, Message relay, Polling publisher, At-least-once delivery, Idempotent consumers, Change data capture]
@@ -259,6 +259,8 @@ Sometimes you already have an outbox without the name. Your job queue may store 
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 Do these tests in staging (a test copy of your app).
 

@@ -159,7 +159,7 @@ Each of these lines is called a **header**. Headers carry extra details about th
 
 - **`Host`:** which website you want. One server can hold many websites at the same IP address. This header tells it which one.
 
-- **`User-Agent`:** which browser and device you use. Here, it says the computer runs Windows.
+- **`User-Agent`:** which browser and device you use. Here, it says the computer runs Windows. It starts with "Mozilla/5.0" even in Chrome. Long ago, some websites sent their best pages only to "Mozilla" browsers. So other browsers started to say "Mozilla" too, and almost all still do.
 
 - **`Accept-Language`:** which languages you prefer. Your browser fills this in from its language settings. A website can use it to show you pages in your own language.
 
@@ -394,6 +394,7 @@ The page looks normal and friendly. It even offers to help you search. But the s
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html): IETF. The HTTP standard: methods, case-insensitive header names, status codes, and the reserved 418 code.
 - [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113.html): IETF. HTTP/2 sends messages as binary frames, requires header names in lowercase, and carries the website's name in `:authority`.
 - [RFC 9114: HTTP/3](https://www.rfc-editor.org/rfc/rfc9114.html): IETF. HTTP/3 runs over QUIC and also requires lowercase header names.
+- [User-Agent header](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent): MDN Web Docs. For historical reasons, almost every browser today starts its `User-Agent` with `Mozilla/5.0`, including Chrome.
 - [418 I'm a teapot](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/418): MDN Web Docs. The April Fools' joke status code.
 - [Network features reference](https://developer.chrome.com/docs/devtools/network/reference): Chrome for Developers. The Headers tab in Chrome's Network panel and the Status column.
 - [RequestHeadersView.ts](https://chromium.googlesource.com/devtools/devtools-frontend/+/refs/heads/main/front_end/panels/network/RequestHeadersView.ts): Chrome DevTools source code. The exact labels in the Headers tab: General, Request URL, Request method, Status code, Remote address, Response headers and Request headers.

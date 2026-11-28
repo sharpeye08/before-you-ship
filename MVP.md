@@ -34,7 +34,7 @@ Goal: a free, no-login website where people who build with AI learn the software
   - Don't put `labels=` in the link: GitHub shows a 404 page to anyone without permission to add labels. The label is set in the template instead (`.github/ISSUE_TEMPLATE/report-a-mistake.md`).
   - Needs a public repo and a `content-mistake` label created in it. Readers need a GitHub account to report.
 
-## Lessons: 66 at launch, read in this order
+## Lessons: 68 at launch, read in this order
 
 Each lesson is a real problem people hit when building with AI. Files are named by slug (`content/lessons/<slug>.md`) so numbers can change without breaking links.
 
@@ -49,15 +49,17 @@ Each lesson is a real problem people hit when building with AI. Files are named 
 | 5 | `website-errors` | "This site can't be reached": what broke, and where? | Reading browser errors by step: DNS, connection, status codes, blank pages |
 | 6 | `frontend-and-backend` | A player scored 999,999 points by editing the page. How? | Frontend, backend, trust boundary |
 | 7 | `what-is-an-api` | The hidden conversation behind every button you tap | API, endpoint, JSON |
-| 8 | `what-is-a-database` | Your app forgot everyone's messages overnight. Why? | Database, tables, rows, persistence |
-| 9 | `how-a-computer-runs-your-code` | Your app restarted and all the likes vanished | CPU, memory, disk, process |
-| 10 | `localhost-vs-production` | It works on my laptop. Why can't my friend open it? | Localhost, hosting, deploying, domains |
-| 11 | `environment-variables` | Your app's secrets don't belong in your code. Here's where they go | Configuration, environment variables, `.env` |
-| 12 | `packages-and-dependencies` | It works on my machine, but not on yours. Blame the packages | Packages, npm, versions, lockfiles |
-| 13 | `git-as-an-undo-button` | The AI broke your working app. Here's your undo button | Git, commits, branches, GitHub |
-| 14 | `reading-error-messages` | The error message is telling you what's wrong. Read it first | Errors, stack traces, logs, terminal, browser console |
-| 15 | `what-is-the-cloud` | There is no cloud. It's someone else's computer | Cloud providers (AWS, Google Cloud, Azure), pay-as-you-go, AWS building blocks |
-| 16 | `hosting-platforms` | From your laptop to a real website in one push | Hosting platforms, deploys from GitHub, builds, CDNs, serverless functions, preview links |
+| 8 | `your-first-app-with-ai` | Your first app in an afternoon, with an AI doing the typing | AI coding tools, a project and its files, running an app on your laptop, a preview link, changing it with prompts |
+| 9 | `reading-javascript` | The AI wrote your code. Can you read it? | Variables, strings, arrays, objects, functions, `===`, arrow functions, `async`/`await`, template literals, `req` and `res` |
+| 10 | `what-is-a-database` | Your app forgot everyone's messages overnight. Why? | Database, tables, rows, persistence |
+| 11 | `how-a-computer-runs-your-code` | Your app restarted and all the likes vanished | CPU, memory, disk, process |
+| 12 | `localhost-vs-production` | It works on my laptop. Why can't my friend open it? | Localhost, hosting, deploying, domains |
+| 13 | `environment-variables` | Your app's secrets don't belong in your code. Here's where they go | Configuration, environment variables, `.env` |
+| 14 | `packages-and-dependencies` | It works on my machine, but not on yours. Blame the packages | Packages, npm, versions, lockfiles |
+| 15 | `git-as-an-undo-button` | The AI broke your working app. Here's your undo button | Git, commits, branches, GitHub |
+| 16 | `reading-error-messages` | The error message is telling you what's wrong. Read it first | Errors, stack traces, logs, terminal, browser console |
+| 17 | `what-is-the-cloud` | There is no cloud. It's someone else's computer | Cloud providers (AWS, Google Cloud, Azure), pay-as-you-go, AWS building blocks |
+| 18 | `hosting-platforms` | From your laptop to a real website in one push | Hosting platforms, deploys from GitHub, builds, CDNs, serverless functions, preview links |
 
 Lessons 1–5 were one lesson in an earlier draft. They were split so each idea gets enough room at a beginner's pace. The earlier draft is in `content/drafts/source-for-lessons-2-to-5.md` as source material.
 
@@ -65,77 +67,77 @@ Lessons 1–5 were one lesson in an earlier draft. They were split so each idea 
 
 | # | Slug | Title | Core concepts |
 |---|------|-------|---------------|
-| 17 | `http-methods-and-status-codes` | The app said "Saved!". The note was never saved | HTTP methods, status codes, headers |
-| 18 | `designing-tables` | You changed your name. Half the app still shows the old one | Data modeling, primary and foreign keys, relationships |
-| 19 | `api-key-ended-up-public` | Your API key leaked, and strangers are spending your money | Secrets, frontend exposure, git history |
-| 20 | `how-login-works` | Never store a password. Here's what to store instead | Password hashing, sessions, cookies, tokens |
-| 21 | `logged-in-doesnt-mean-allowed` | Change one number in the URL, see everyone's invoices | Authentication vs authorization, IDOR |
-| 22 | `never-trust-the-browser` | Can strangers read your whole database? Check in 5 minutes | Server-side validation, Row Level Security |
-| 23 | `sql-injection` | How one line of text can dump your whole database | SQL injection, parameterized queries |
-| 24 | `cross-site-scripting` | A comment that runs code in every visitor's browser | XSS, escaping output |
-| 25 | `cors` | "Blocked by CORS policy": why the browser said no | Same-origin policy, CORS |
-| 26 | `https-and-certificates` | What the padlock icon really protects, and what it doesn't | HTTPS, TLS, certificates |
-| 27 | `cloudflare` | One company went down, and a big chunk of the internet went with it | Reverse proxy, DNS, CDN, DDoS protection, firewall, Cloudflare's own hosting |
-| 28 | `rate-limiting` | Bots signed up 10,000 times overnight. Now what? | Rate limiting, abuse prevention |
-| 29 | `webhooks` | Free stuff with one fake "payment succeeded" message | Webhooks, signature verification |
-| 30 | `file-uploads` | The profile picture that ran code on your site | File size and type limits, storage |
-| 31 | `dangerous-packages` | The AI suggested a package that didn't exist. Then someone made it | Supply chain attacks, typosquatting, hallucinated packages |
-| 32 | `handling-errors` | Your error page showed your database details to everyone | Error handling, not leaking internal details |
-| 33 | `database-migrations` | You renamed one column and the live app crashed | Migrations, schema changes |
-| 34 | `backups` | The AI deleted your production database. Now what? | Backups, restore testing |
+| 19 | `http-methods-and-status-codes` | The app said "Saved!". The note was never saved | HTTP methods, status codes, headers |
+| 20 | `designing-tables` | You changed your name. Half the app still shows the old one | Data modeling, primary and foreign keys, relationships |
+| 21 | `api-key-ended-up-public` | Your API key leaked, and strangers are spending your money | Secrets, frontend exposure, git history |
+| 22 | `how-login-works` | Never store a password. Here's what to store instead | Password hashing, sessions, cookies, tokens |
+| 23 | `logged-in-doesnt-mean-allowed` | Change one number in the URL, see everyone's invoices | Authentication vs authorization, IDOR |
+| 24 | `never-trust-the-browser` | Can strangers read your whole database? Check in 5 minutes | Server-side validation, Row Level Security |
+| 25 | `sql-injection` | How one line of text can dump your whole database | SQL injection, parameterized queries |
+| 26 | `cross-site-scripting` | A comment that runs code in every visitor's browser | XSS, escaping output |
+| 27 | `cors` | "Blocked by CORS policy": why the browser said no | Same-origin policy, CORS |
+| 28 | `https-and-certificates` | What the padlock icon really protects, and what it doesn't | HTTPS, TLS, certificates |
+| 29 | `cloudflare` | One company went down, and a big chunk of the internet went with it | Reverse proxy, DNS, CDN, DDoS protection, firewall, Cloudflare's own hosting |
+| 30 | `rate-limiting` | Bots signed up 10,000 times overnight. Now what? | Rate limiting, abuse prevention |
+| 31 | `webhooks` | Free stuff with one fake "payment succeeded" message | Webhooks, signature verification |
+| 32 | `file-uploads` | The profile picture that ran code on your site | File size and type limits, storage |
+| 33 | `dangerous-packages` | The AI suggested a package that didn't exist. Then someone made it | Supply chain attacks, typosquatting, hallucinated packages |
+| 34 | `handling-errors` | Your error page showed your database details to everyone | Error handling, not leaking internal details |
+| 35 | `database-migrations` | You renamed one column and the live app crashed | Migrations, schema changes |
+| 36 | `backups` | The AI deleted your production database. Now what? | Backups, restore testing |
 
 ### Level 3 — Shipping
 
 | # | Slug | Title | Core concepts |
 |---|------|-------|---------------|
-| 35 | `dev-staging-production` | Why you should never test on your real users | Environments: development, staging, production |
-| 36 | `tests-worth-writing` | The AI fixed one bug and quietly broke three others | Automated tests, regression |
-| 37 | `ci-cd` | Stop broken code before it ever goes live | CI/CD, automated pipelines |
-| 38 | `logging-and-monitoring` | Your app was down for six hours and nobody noticed | Logging, monitoring, alerts |
-| 39 | `debugging-production` | It only breaks in production. How do you find out why? | Reproducing, isolating, debugging |
-| 40 | `background-jobs` | Sign-up takes 10 seconds because of one email | Background jobs, queues |
-| 41 | `timeouts-and-retries` | The payment timed out. Did it go through? | Timeouts, retries, idempotency |
-| 42 | `surprise-cloud-bill` | You woke up to a $10,000 cloud bill. What happened? | Usage-based pricing, spending limits, AI API costs |
-| 43 | `reading-code-you-didnt-write` | The AI wrote 500 lines. How do you know they're safe? | Reviewing AI-written code |
+| 37 | `dev-staging-production` | Why you should never test on your real users | Environments: development, staging, production |
+| 38 | `tests-worth-writing` | The AI fixed one bug and quietly broke three others | Automated tests, regression |
+| 39 | `ci-cd` | Stop broken code before it ever goes live | CI/CD, automated pipelines |
+| 40 | `logging-and-monitoring` | Your app was down for six hours and nobody noticed | Logging, monitoring, alerts |
+| 41 | `debugging-production` | It only breaks in production. How do you find out why? | Reproducing, isolating, debugging |
+| 42 | `background-jobs` | Sign-up takes 10 seconds because of one email | Background jobs, queues |
+| 43 | `timeouts-and-retries` | The payment timed out. Did it go through? | Timeouts, retries, idempotency |
+| 44 | `surprise-cloud-bill` | You woke up to a $10,000 cloud bill. What happened? | Usage-based pricing, spending limits, AI API costs |
+| 45 | `reading-code-you-didnt-write` | The AI wrote 500 lines. How do you know they're safe? | Reviewing AI-written code |
 
 ### Level 4 — Reliability & scale
 
 | # | Slug | Title | Core concepts |
 |---|------|-------|---------------|
-| 44 | `database-indexes` | Fast with 100 users, frozen at 10,000. The missing index | Indexes, query speed |
-| 45 | `n-plus-one-queries` | One page, 500 database queries | N+1 queries |
-| 46 | `pagination` | Your app tried to load 50,000 rows at once | Pagination, offset vs cursor, limits |
-| 47 | `charged-twice` | A customer got charged twice. How? | Transactions, ACID, race conditions |
-| 48 | `isolation-levels` | Two transactions, one wrong answer | Isolation levels, dirty reads, lost updates, serializable |
-| 49 | `event-loop` | One slow request froze the whole server | Async, event loop, threads |
-| 50 | `processes-and-threads` | How one server handles thousands of users at once | Processes vs threads, concurrency vs parallelism, shared memory |
-| 51 | `locks-and-deadlocks` | Two tasks waiting for each other forever | Mutex, semaphore, deadlock, database deadlocks |
-| 52 | `memory-leaks` | Your server crashes every few days, like clockwork | Memory, leaks, limits |
-| 53 | `caching` | Fast, but showing yesterday's data | Caching, cache invalidation |
-| 54 | `cache-strategies` | Your cache expired and the database collapsed | Cache-aside, write-through, write-back, TTLs, cache stampedes |
-| 55 | `rate-limiting-algorithms` | How does a rate limiter count to 100? | Fixed window, sliding window, token bucket, leaky bucket |
-| 56 | `latency-and-cdns` | Fast in the US, painfully slow in India | Latency, CDNs |
-| 57 | `realtime-updates` | How chat apps update without you refreshing | Polling, WebSockets |
-| 58 | `scaling` | Your app went viral. Will it survive? | Vertical and horizontal scaling, load balancers |
-| 59 | `sql-vs-nosql` | SQL or NoSQL? The AI chose for you. Was it right? | Relational vs document databases, trade-offs |
+| 46 | `database-indexes` | Fast with 100 users, frozen at 10,000. The missing index | Indexes, query speed |
+| 47 | `n-plus-one-queries` | One page, 500 database queries | N+1 queries |
+| 48 | `pagination` | Your app tried to load 50,000 rows at once | Pagination, offset vs cursor, limits |
+| 49 | `charged-twice` | A customer got charged twice. How? | Transactions, ACID, race conditions |
+| 50 | `isolation-levels` | Two transactions, one wrong answer | Isolation levels, dirty reads, lost updates, serializable |
+| 51 | `event-loop` | One slow request froze the whole server | Async, event loop, threads |
+| 52 | `processes-and-threads` | How one server handles thousands of users at once | Processes vs threads, concurrency vs parallelism, shared memory |
+| 53 | `locks-and-deadlocks` | Two tasks waiting for each other forever | Mutex, semaphore, deadlock, database deadlocks |
+| 54 | `memory-leaks` | Your server crashes every few days, like clockwork | Memory, leaks, limits |
+| 55 | `caching` | Fast, but showing yesterday's data | Caching, cache invalidation |
+| 56 | `cache-strategies` | Your cache expired and the database collapsed | Cache-aside, write-through, write-back, TTLs, cache stampedes |
+| 57 | `rate-limiting-algorithms` | How does a rate limiter count to 100? | Fixed window, sliding window, token bucket, leaky bucket |
+| 58 | `latency-and-cdns` | Fast in the US, painfully slow in India | Latency, CDNs |
+| 59 | `realtime-updates` | How chat apps update without you refreshing | Polling, WebSockets |
+| 60 | `scaling` | Your app went viral. Will it survive? | Vertical and horizontal scaling, load balancers |
+| 61 | `sql-vs-nosql` | SQL or NoSQL? The AI chose for you. Was it right? | Relational vs document databases, trade-offs |
 
 ### Level 5 — Systems & architecture
 
 | # | Slug | Title | Core concepts |
 |---|------|-------|---------------|
-| 60 | `circuit-breakers` | One slow service took your whole app down | Circuit breaker, fallbacks, cascading failures |
-| 61 | `event-driven-architecture` | When everything calls everything, everything breaks | Events, message brokers, publish/subscribe, eventual consistency |
-| 62 | `outbox-pattern` | The order was saved, but the email never went out | Dual writes, transactional outbox |
-| 63 | `change-data-capture` | Your search results are an hour out of date. Why? | Change data capture (CDC), write-ahead log |
-| 64 | `event-sourcing` | What if your database remembered everything that ever happened? | Event sourcing, projections, CQRS |
-| 65 | `collaborative-editing` | Two people typed in the same document at once. Who wins? | Operational transformation (OT), CRDTs |
-| 66 | `decisions-ai-cant-make` | The decisions your AI can't make for you | Architecture trade-offs |
+| 62 | `circuit-breakers` | One slow service took your whole app down | Circuit breaker, fallbacks, cascading failures |
+| 63 | `event-driven-architecture` | When everything calls everything, everything breaks | Events, message brokers, publish/subscribe, eventual consistency |
+| 64 | `outbox-pattern` | The order was saved, but the email never went out | Dual writes, transactional outbox |
+| 65 | `change-data-capture` | Your search results are an hour out of date. Why? | Change data capture (CDC), write-ahead log |
+| 66 | `event-sourcing` | What if your database remembered everything that ever happened? | Event sourcing, projections, CQRS |
+| 67 | `collaborative-editing` | Two people typed in the same document at once. Who wins? | Operational transformation (OT), CRDTs |
+| 68 | `decisions-ai-cant-make` | The decisions your AI can't make for you | Architecture trade-offs |
 
 ## Outlines: cloud, hosting and Cloudflare lessons
 
 These three lessons explain the services beginners hear about constantly. They come in this order because each builds on the one before: the cloud is rented computers, hosting platforms are built on the cloud, and Cloudflare sits in front of either one.
 
-### 15. What is "the cloud"? Renting someone else's computers (Level 1)
+### 16. What is "the cloud"? Renting someone else's computers (Level 1)
 - **Hook:** everyone says apps "run in the cloud". There's no cloud. It's someone else's computers, in a data center, that you rent.
 - **Core idea:** instead of buying and running your own servers, you rent them from a **cloud provider** and pay for what you use, by the second, hour or gigabyte. Like renting a bike by the hour instead of buying one.
 - **The big three:** Amazon Web Services (**AWS**), Google Cloud and Microsoft Azure.
@@ -148,7 +150,7 @@ These three lessons explain the services beginners hear about constantly. They c
 - **Try it:** look at the AWS services list and count how many there are.
 - **Links forward:** hosting platforms (next lesson), surprise cloud bill (Level 3).
 
-### 16. How Vercel and Netlify put your app online (Level 1)
+### 17. How Vercel and Netlify put your app online (Level 1)
 - **Hook:** your app works on your laptop. How do other people open it?
 - **Core idea:** a **hosting platform** takes your code and does all the cloud setup for you. You connect your GitHub repository once. After that, every time you push code:
   1. The platform downloads your code and **builds** it: turns it into files ready to send to browsers
@@ -162,7 +164,7 @@ These three lessons explain the services beginners hear about constantly. They c
 - **How it goes wrong:** build fails (read the build logs), function timeouts, free-plan limits, environment variable missing in production but present on your laptop.
 - **Try it:** deploy a one-page site and watch the build logs.
 
-### 27. Cloudflare: the security guard in front of your website (Level 2)
+### 29. Cloudflare: the security guard in front of your website (Level 2)
 - **Hook:** when Cloudflare has an outage, a large part of the internet goes down at the same time. Why does one company matter that much?
 - **Core idea:** Cloudflare runs a huge network of servers in cities around the world. When you put your site "behind" Cloudflare, visitors' requests reach Cloudflare first, and Cloudflare passes them on to your real server. A server that stands in front of yours like this is called a **reverse proxy**.
 - **What it does from that position (all available on the free plan):**

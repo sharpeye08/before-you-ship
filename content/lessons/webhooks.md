@@ -1,7 +1,7 @@
 ---
 title: "Free stuff with one fake \"payment succeeded\" message"
 slug: webhooks
-order: 29
+order: 31
 level: 2
 levelName: Builder
 concepts: [Webhooks, Signature verification, Signing secrets, Raw request body, Replay attacks, Duplicate deliveries, Idempotency]
@@ -260,6 +260,8 @@ If a service does not sign its webhooks, do not trust the content. Use the event
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 You need the **Stripe CLI**. It is the Stripe program for testing in the terminal. Its install guide is in Stripe's docs. Use Stripe's test mode. Never use real payments.
 

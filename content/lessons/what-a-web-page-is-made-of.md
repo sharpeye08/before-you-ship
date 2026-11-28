@@ -227,18 +227,18 @@ Each file arrives separately, so each one can fail on its own. Each failure look
 | The page looks fine, but buttons do nothing | A JavaScript file |
 | A completely blank white page | Often the JavaScript, in apps where JavaScript builds the page |
 
-That last row needs an explanation. People build many apps with React. In many React apps, the HTML from the server is almost empty:
+That last row needs an explanation. People build many apps with React, a tool that uses JavaScript to build the whole page. In these apps, the HTML from the server is almost empty. It looks something like this:
 
 ```html
 <body>
   <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+  <script src="/app.js"></script>
 </body>
 ```
 
 1. **`<div id="root"></div>`** is an empty box, named `root`.
 
-2. **`<script ...>`** loads the JavaScript of the app.
+2. **`<script src="/app.js">`** loads the JavaScript of the app, as you saw above.
 
 The JavaScript then builds the *whole page* inside that empty box. Sometimes the JavaScript doesn't load, or it **crashes** (stops with an error). Then the box stays empty. You get a blank white page, even though the server answered `200 OK`.
 

@@ -1,7 +1,7 @@
 ---
 title: "Your app went viral. Will it survive?"
 slug: scaling
-order: 58
+order: 60
 level: 4
 levelName: Reliability & scale
 concepts: [Vertical scaling, Horizontal scaling, Load balancers, Stateless servers, Database connections, Connection pooling, Premature scaling]
@@ -277,6 +277,8 @@ When the database itself is busy, even after Step 1:
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Know your limit.** In your database's SQL editor, run the query below. The first line shows the connection limit. The second line shows how many connections are open now.
 

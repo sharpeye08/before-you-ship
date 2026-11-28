@@ -1,0 +1,38 @@
+---
+// Shared SVG filters for every paper piece and icon on every page: fibre printed into each card,
+// a pale lip on its lit (upper-left) cut edge, and a short soft shadow under each printed layer.
+// Rendered once per page by PaperLayout.
+---
+
+  <!-- Shared filters: fibre printed into each card, a pale lip on its lit (upper-left) cut edge,
+     and a short soft shadow under each printed layer. -->
+<svg class="pc-defs" width="0" height="0" focusable="false" aria-hidden="true">
+  <defs>
+    <filter id="pc-card" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9 0.35" numOctaves="2" seed="7" result="n" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .3  0 0 0 0 .2  0 0 0 0 .16  .45 0 0 0 -.17" result="tint" />
+      <feComposite in="tint" in2="SourceAlpha" operator="in" result="tex" />
+      <feMorphology in="SourceAlpha" operator="erode" radius="1.6" result="in" />
+      <feOffset in="in" dx="1.6" dy="2" result="away" />
+      <feComposite in="in" in2="away" operator="out" result="strip" />
+      <feFlood flood-color="#fbf5ea" flood-opacity="0.62" />
+      <feComposite in2="strip" operator="in" result="lit" />
+      <feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="tex" /><feMergeNode in="lit" /></feMerge>
+    </filter>
+    <filter id="pc-layer" x="-10%" y="-10%" width="125%" height="125%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="b" />
+      <feOffset in="b" dx="1.1" dy="1.5" result="bo" />
+      <feFlood flood-color="#4a2834" flood-opacity="0.38" />
+      <feComposite in2="bo" operator="in" result="sh" />
+      <feMorphology in="SourceAlpha" operator="erode" radius="0.6" result="in" />
+      <feOffset in="in" dx="1" dy="1.2" result="away" />
+      <feComposite in="in" in2="away" operator="out" result="strip" />
+      <feFlood flood-color="#fbf5ea" flood-opacity="0.5" />
+      <feComposite in2="strip" operator="in" result="lit" />
+      <feMerge><feMergeNode in="sh" /><feMergeNode in="SourceGraphic" /><feMergeNode in="lit" /></feMerge>
+    </filter>
+    <filter id="pc-soft" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="4" />
+    </filter>
+  </defs>
+</svg>

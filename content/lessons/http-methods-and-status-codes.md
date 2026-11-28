@@ -1,7 +1,7 @@
 ---
 title: "The app said \"Saved!\". The note was never saved"
 slug: http-methods-and-status-codes
-order: 17
+order: 19
 level: 2
 levelName: Builder
 concepts: [HTTP methods, Safe and idempotent methods, Status codes, Headers]
@@ -304,6 +304,8 @@ Methods are labels, not locks. Every endpoint that changes data must still check
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 You need Chrome on a laptop or desktop.
 

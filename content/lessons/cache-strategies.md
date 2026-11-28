@@ -1,7 +1,7 @@
 ---
 title: "Your cache expired and the database collapsed"
 slug: cache-strategies
-order: 54
+order: 56
 level: 4
 levelName: Reliability & scale
 concepts: [Cache-aside, Read-through, Write-through, Write-back, TTLs, TTL jitter, Cache stampedes, Request coalescing, Stale-while-revalidate]
@@ -281,6 +281,8 @@ If not, fill (warm) the cache before the traffic arrives.
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 Do this on your own laptop or a staging copy (a private test copy) of your app. Never do it on someone else's site.
 

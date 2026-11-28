@@ -1,7 +1,7 @@
 ---
 title: "SQL or NoSQL? The AI chose for you. Was it right?"
 slug: sql-vs-nosql
-order: 59
+order: 61
 level: 4
 levelName: Reliability & scale
 concepts: [Relational databases, Document databases, Schemas, Embedding vs references, JSON columns, jsonb, Trade-offs]
@@ -251,6 +251,8 @@ Do not rewrite everything because of a feeling. But check soon, because **a swit
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Find out what you have.** Open `package.json`, the file that lists your app's packages. Packages like `pg`, `postgres`, `@prisma/client`, `drizzle-orm` or `@supabase/supabase-js` usually mean SQL. `mongodb`, `mongoose` or `firebase` usually mean a document database. Ask your AI to confirm.
 2. **Write your 5 questions** from the section above. For each question, ask the AI: *"Show me the query for this. How many reads or queries does it need?"* Count the loops.

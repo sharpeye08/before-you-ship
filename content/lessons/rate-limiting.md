@@ -1,7 +1,7 @@
 ---
 title: "Bots signed up 10,000 times overnight. Now what?"
 slug: rate-limiting
-order: 28
+order: 30
 level: 2
 levelName: Builder
 concepts: [Rate limiting, Abuse prevention, Bots, 429 Too Many Requests, Per-IP and per-user limits, Bot checks]
@@ -261,6 +261,8 @@ When a real person reaches a limit, show a clear message on the page. For exampl
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 **Test only apps that you own.** If you send floods of requests to other people's apps, you can break their terms of use or the law.
 

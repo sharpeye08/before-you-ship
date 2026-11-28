@@ -1,7 +1,7 @@
 ---
 title: "Your server crashes every few days, like clockwork"
 slug: memory-leaks
-order: 52
+order: 54
 level: 4
 levelName: Reliability & scale
 concepts: [Memory, Heap, Garbage collection, Memory leaks, Memory limits, Heap snapshots]

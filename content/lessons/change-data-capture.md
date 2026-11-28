@@ -1,7 +1,7 @@
 ---
 title: "Your search results are an hour out of date. Why?"
 slug: change-data-capture
-order: 63
+order: 65
 level: 5
 levelName: Systems & architecture
 concepts: [Change data capture (CDC), Write-ahead log (WAL), Logical decoding, Replication slots, Debezium, Derived data]

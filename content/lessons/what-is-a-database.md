@@ -1,7 +1,7 @@
 ---
 title: "Your app forgot everyone's messages overnight. Why?"
 slug: what-is-a-database
-order: 8
+order: 10
 level: 1
 levelName: Foundations
 concepts: [Database, Tables, Rows, Persistence]
@@ -70,10 +70,14 @@ quiz:
 > - **Backend:** the part of your app that runs on your server. *([A player scored 999,999 points by editing the page. How?](/lessons/frontend-and-backend))*
 > - **Endpoint:** one address on your server that does one job, like `POST /api/messages`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
 > - **JSON:** a text format for data, like `{ "author": "Mia" }`. *([The hidden conversation behind every button you tap](/lessons/what-is-an-api))*
+>
+> It also uses two words that a later lesson teaches in full:
+> - **Hosting:** a company runs your app on its computers, which are on the internet all day. *([It works on my laptop. Why can't my friend open it?](/lessons/localhost-vs-production))*
+> - **Deploying:** you send a new version of your app to the hosting company, and it starts that version.
 
 ## The messages that disappeared
 
-You build a "class wall" with an AI. Your classmates can post short messages, and everyone in the class can read them. It's like a group chat on a web page.
+You build a "class wall" with an AI, as in [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Your classmates can post short messages, and everyone in the class can read them. It's like a group chat on a web page.
 
 The AI saves every message in a file called `messages.json`. You test it. You post a message and reload the page. The message is still there. It works!
 
@@ -107,14 +111,14 @@ app.post("/api/messages", async (req, res) => {
 
 In plain English:
 
-1. **Line 1:** when someone posts a new message, run this code.
-2. **Line 2:** read the whole `messages.json` file as text.
+1. **Line 1:** when someone posts a new message, run this code. The `=>` arrow starts a **function**: a set of steps that runs later. `req` holds the request, and `res` is used to send the response. `async` marks a function that must wait for slow work, like reading a file.
+2. **Line 2:** read the whole `messages.json` file as text. `fs` (short for "file system") is a built-in tool to read and write files. `await` means "wait here until the file is read".
 3. **Line 3:** turn that text into a list of messages.
 4. **Line 4:** add the new message to the end of the list.
 5. **Line 5:** turn the list back into text, and write it over the whole file.
 6. **Line 6:** answer "OK, sent".
 
-With one user, this works. Now let's see what happens with a whole class.
+With one user, this works.
 
 > **In short:** your app needs a place on the server to keep data that lasts. Most people try a JSON file first: read the whole file, change it, write it all back.
 
@@ -147,11 +151,11 @@ This kind of bug is called a **race condition**. The result depends on which req
 
 ### Problem 2: The file disappears
 
-To put a new version of your app online is called **deploying**.
+Your classmates can't reach your laptop from their homes. So your app must run on a computer that is on the internet all day. Companies that run apps on their computers for you are called **hosting companies**. This service is called **hosting**.
 
-> **Go deeper:** [It works on my laptop. Why can't my friend open it?](/lessons/localhost-vs-production) (Level 1) explains deploying.
+When you change your app, you send the new version to the hosting company, and it starts that version. This step is called **deploying**. You did it when you first shared the link, and again on Tuesday for the new color.
 
-On your laptop, `messages.json` stays where it is. But on the internet, your app runs on computers that **hosting companies** own. These companies run apps on the internet for you. Many of them work like this:
+On your laptop, `messages.json` stays where it is. But hosting companies treat files differently. Many of them work like this:
 
 - Every time you deploy, your app starts from a **fresh, clean copy** of your code.
 - Every time your app restarts, it starts from that clean copy too. Some companies restart apps on their own from time to time.
@@ -248,7 +252,7 @@ In plain English:
 1. **Lines 1–2:** add a new row to the `messages` table, with Leo as the author and his question as the text. The database fills in the `id` itself.
 2. **Line 4:** give me every column (`*` means "all") of every row in `messages` where the author is Mia.
 
-In SQL, text goes in single quotes. In JSON, text goes in double quotes. Yes, it's confusing.
+In SQL, text goes in single quotes. In JSON, text goes in double quotes.
 
 The app doesn't read the whole file, and it doesn't write it all back. Your app says what it wants, and the database does the careful work. Often the AI uses tools that write SQL for you. But it helps to recognize SQL when you see it.
 
@@ -256,7 +260,7 @@ The app doesn't read the whole file, and it doesn't write it all back. Your app 
 
 ### When a JSON file is fine
 
-JSON files aren't bad. Your app can read a JSON file when the data is **part of your code** and doesn't change while the app runs. For example:
+Your app can read a JSON file when the data is **part of your code** and doesn't change while the app runs. For example:
 
 - The 10 questions in your quiz game
 - A list of countries for a drop-down menu

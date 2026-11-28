@@ -1,7 +1,7 @@
 ---
 title: "You renamed one column and the live app crashed"
 slug: database-migrations
-order: 33
+order: 35
 level: 2
 levelName: Builder
 concepts: [Schema, Schema changes, Migrations, Running migrations on deploy, Expand and contract]
@@ -279,6 +279,8 @@ A migration with `DROP` can destroy data that git cannot bring back. A migration
 ---
 
 ## Test your own app
+
+You need an app of your own for this part. No app yet? Start with [Your first app in an afternoon, with an AI doing the typing](/lessons/your-first-app-with-ai). Built it in an AI app builder? Ask its AI to do each step below for you, or to add the missing part first (for example, a login).
 
 1. **Find your migrations folder.** Look for `drizzle/`, `prisma/migrations/` or `supabase/migrations/`. If there is no such folder, your schema exists only inside the database. Ask your AI to create a first migration from your current database.
 2. **Make sure it is in git.** Open your repository (your project's home) on GitHub. Make sure that the folder is there.
