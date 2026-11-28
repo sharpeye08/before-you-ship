@@ -35,3 +35,7 @@ Set these as environment variables when building (all optional):
 ## Found a mistake?
 
 Every lesson has a "Report a mistake" link that opens an issue from a template. Accuracy matters more than anything here, so thank you.
+
+## Credits
+
+The site's paper look is based on [papercraft](https://github.com/xikhar/papercraft) by Shikhar, released under the MIT licence. A few helper functions are copied from it into `src/components/papercraft/paperkit.js`, with the original licence notice kept at the top of that file.
