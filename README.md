@@ -4,7 +4,7 @@
 
 Free lessons on software fundamentals for people who build apps with AI. No login, no paywall, no tracking cookies. Level 1 starts from zero, and every lesson explains a new word the first time it uses it.
 
-**[Open the site →](https://before-you-ship.vercel.app)**
+**[Open the site →](https://beforeyouship.sharpeye.work)**
 
 ![The Before You Ship home page: a paper harbour scene where a cargo ship carries app windows to the houses of real people, with the title card "Before you ship." in the middle](docs/home.webp)
 
