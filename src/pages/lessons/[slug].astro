@@ -169,7 +169,25 @@ const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : 
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet) sheet.close();
   });
-  document.querySelectorAll('[data-toc-sheet-link]').forEach((a) => a.addEventListener('click', () => sheet.close()));
+
+  // Contents links jump to their heading but replace the address instead of adding to history,
+  // so Back leaves the lesson instead of stepping through every heading that was clicked.
+  const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      const id = a.dataset.tocLink!;
+      const target = document.getElementById(id);
+      if (!target || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // new tab etc.: leave it to the browser
+      e.preventDefault();
+      if (sheet.open) sheet.close();
+      history.replaceState(history.state, '', `#${id}`);
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true }); // keyboard users carry on from the heading, as with a normal jump
+      });
+    }),
+  );
 
   // Mark as completed (saved only in this browser).
   const button = document.querySelector<HTMLButtonElement>('[data-complete]')!;
