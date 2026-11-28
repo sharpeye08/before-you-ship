@@ -1,102 +1,71 @@
 ---
-// Glossary: every "Key terms" entry from every lesson, A–Z, linked to the lesson that teaches it.
-import Reading from '../layouts/Reading.astro';
-import Icon from '../components/Icon.astro';
+// The glossary:
+// every key term A to Z, a filter box, level buttons and a letter index.
+import PaperLayout from '../layouts/PaperLayout.astro';
 import { getLessons } from '../lib/lessons';
 import { extract, glossary, inline, letterOf, plain } from '../lib/extract';
 
 const lessons = await getLessons();
 const entries = glossary(extract(lessons).terms);
-// Level of the lesson that first teaches each term, so readers can show only their level's words.
 const levelOf = new Map(lessons.map((l) => [l.data.order, l.data.level]));
 const letters = [...new Set(entries.map((e) => letterOf(e.term)))].filter((c) => /[A-Z]/.test(c));
 ---
 
-<Reading title="Glossary" width="wide" description="Every key term from every lesson, in plain English, with a link to the lesson that explains it.">
-  <header>
-    <h1 class="page-title">Glossary</h1>
-    <p class="page-intro">Every key term from every lesson, in plain English. Each one links to the lesson that teaches it.</p>
-    <p class="mt-4 text-sm">{entries.length} terms</p>
+<PaperLayout title="Glossary" width="wide" description="Every key term from every lesson, in plain English, with a link to the lesson that explains it." seed={4}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Glossary</h1>
+    <p class="pc-intro">Every key term from every lesson, in plain English. Each one links to the lesson that teaches it.</p>
+    <p class="pc-muted">{entries.length} terms</p>
 
-    <label class="mt-10 flex max-w-[520px] items-center gap-3 rounded-full border border-line bg-white/[0.03] px-5 focus-within:border-white/50">
-      <Icon name="search" size={18} class="shrink-0" />
-      <input
-        type="search"
-        placeholder="Find a term: cache, IDOR, mutex…"
-        autocomplete="off"
-        data-gl-filter
-        aria-label="Filter terms"
-        class="h-12 w-full bg-transparent text-white outline-none placeholder:text-white"
-      />
-    </label>
-
-    <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show terms from">
-      {['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'].map((label, n) => (
-        <button type="button" data-gl-level={n} aria-pressed={n === 0 ? 'true' : 'false'} class="rounded-full border border-line px-3 py-1.5 text-sm hover:bg-white/8 aria-pressed:border-white/60 aria-pressed:bg-white/10">
-          {label}
-        </button>
-      ))}
+    <div class="pc-sheet pc-tools-bar">
+      <label class="pc-field">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" placeholder="Find a term: cache, IDOR, mutex" autocomplete="off" data-gl-filter aria-label="Filter terms" />
+      </label>
+      <div class="pc-chip-row" role="group" aria-label="Show terms from">
+        {['All levels', 'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'].map((label, n) => (
+          <button type="button" data-gl-level={n} aria-pressed={n === 0 ? 'true' : 'false'} class="pc-chip">{label}</button>
+        ))}
+      </div>
+      <nav class="pc-letters" aria-label="Jump to letter">
+        {letters.map((c) => <a href={`#letter-${c}`}>{c}</a>)}
+      </nav>
     </div>
-
-    <nav class="mt-6 flex flex-wrap gap-1" aria-label="Jump to letter">
-      {letters.map((c) => <a href={`#letter-${c}`} class="rounded-full px-2.5 py-1 text-sm hover:bg-white/8">{c}</a>)}
-    </nav>
   </header>
 
-  <section class="mt-10">
-    <p class="py-6" data-gl-empty hidden>No terms match that.</p>
-    <dl class="gl border-t border-line">
-      {
-        entries.map((e, i) => (
-          <div
-            class="scroll-mt-24 border-b border-line py-6"
-            id={i === entries.findIndex((x) => letterOf(x.term) === letterOf(e.term)) ? `letter-${letterOf(e.term)}` : undefined}
-            data-gl={`${e.term} ${plain(e.def)}`.toLowerCase()}
-            data-gl-lv={levelOf.get(e.order) ?? 0}
-          >
-            <dt class="h3" set:html={inline(e.term)} />
-            <dd class="mt-2 leading-relaxed">
-              <span set:html={inline(e.def)} />
-              <span class="mt-2 block text-sm">
-                Taught in{' '}
-                <a href={`/lessons/${e.slug}`} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
-                  {e.order}. {e.title}
-                </a>
-                {e.also.length > 0 && (
-                  <>
-                    {' '}· also in{' '}
-                    {e.also.map((a, j) => (
-                      <>
-                        {j > 0 && ', '}
-                        <a href={`/lessons/${a.slug}`} class="underline decoration-white/30 underline-offset-4 hover:decoration-white">
-                          {a.order}. {a.title}
-                        </a>
-                      </>
-                    ))}
-                  </>
-                )}
-              </span>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
-  </section>
-</Reading>
-
-<style>
-  .gl :global(code) {
-    padding: 0.12em 0.38em;
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.09);
-    font-size: 0.88em;
-  }
-  .gl :global(a:not([class])) {
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.3);
-    text-underline-offset: 3px;
-  }
-</style>
+  <p class="pc-empty" data-gl-empty hidden>No terms match that.</p>
+  <dl class="pc-sheet pc-gl">
+    {
+      entries.map((e, i) => (
+        <div
+          class="pc-gl-item"
+          id={i === entries.findIndex((x) => letterOf(x.term) === letterOf(e.term)) ? `letter-${letterOf(e.term)}` : undefined}
+          data-gl={`${e.term} ${plain(e.def)}`.toLowerCase()}
+          data-gl-lv={levelOf.get(e.order) ?? 0}
+        >
+          <dt class="pc-inline" set:html={inline(e.term)} />
+          <dd>
+            <span class="pc-inline" set:html={inline(e.def)} />
+            <span class="pc-gl-from">
+              Taught in <a href={`/lessons/${e.slug}`}>{e.order}. {e.title}</a>
+              {e.also.length > 0 && (
+                <>
+                  {' '}· also in{' '}
+                  {e.also.map((a, j) => (
+                    <>
+                      {j > 0 && ', '}
+                      <a href={`/lessons/${a.slug}`}>{a.order}. {a.title}</a>
+                    </>
+                  ))}
+                </>
+              )}
+            </span>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</PaperLayout>
 
 <script>
   const input = document.querySelector<HTMLInputElement>('[data-gl-filter]')!;

@@ -1,4 +1,4 @@
-/* Papercraft preview: reading pages, lists and tools. Loaded after papercraft.css.
+/* Papercraft style: reading pages, lists and tools. Loaded after papercraft.css.
    Reading comes first: one column, ink on cream paper, code and tables that wrap, calm motion. */
 
 [hidden] { display: none !important; }
@@ -372,3 +372,10 @@
 .pc-result-title { margin: 0.2rem 0 0.6rem; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
 .pc-bars { display: grid; gap: 0.9rem; margin: 1.4rem 0; }
 .pc-result .pc-btn { text-align: left; }
+
+/* one centred sheet (the 404 page, the old "lesson complete" page) */
+.pc-center-sheet { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: clamp(1.5rem, 6vw, 3rem); text-align: center; }
+.pc-center-sheet .pc-intro { margin-inline: auto; }
+.pc-center-sheet .pc-progress { width: 100%; max-width: 28rem; text-align: left; }
+.pc-center-sheet .pc-btn-row { justify-content: center; }
+.pc-big-num { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 4.5rem; line-height: 1; color: var(--rose-deep); }

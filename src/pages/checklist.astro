@@ -1,8 +1,7 @@
 ---
-// Pre-ship checklist: every "Red flags" item from every lesson, as one checklist.
-// Ticks are saved only in this browser.
-import Reading from '../layouts/Reading.astro';
-import Icon from '../components/Icon.astro';
+// The pre-ship checklist:
+// every red flag from every lesson, ticks saved in this browser, a copy-as-prompt button for the reached levels.
+import PaperLayout from '../layouts/PaperLayout.astro';
 import { getLessons } from '../lib/lessons';
 import { extract, inline, plain } from '../lib/extract';
 import { LEVELS } from '../config';
@@ -10,7 +9,6 @@ import { LEVELS } from '../config';
 const lessons = await getLessons();
 const { flags } = extract(lessons);
 
-// Group: level → lesson → flags
 const groups = LEVELS.map((level) => {
   const inLevel = flags.filter((f) => f.level === level.n);
   const bySlug = new Map<string, typeof inLevel>();
@@ -22,7 +20,6 @@ const groups = LEVELS.map((level) => {
 }).filter((g) => g.lessons.length);
 
 const total = flags.length;
-// The copied prompt holds only the levels the reader has reached (worked out in the browser).
 const promptIntro =
   'Review my app for each of these problems. For every item, tell me whether my code has it, where, and how to fix it:\n\n';
 const promptByLevel = LEVELS.map((level) => ({
@@ -32,50 +29,45 @@ const promptByLevel = LEVELS.map((level) => ({
 const levelOfSlug = JSON.stringify(Object.fromEntries(lessons.map((l) => [l.id, l.data.level])));
 ---
 
-<Reading title="Pre-ship checklist" description="Every red flag from every lesson in one checklist to run before you launch." width="wide">
-  <header>
-    <h1 class="page-title">Pre-ship checklist</h1>
-    <p class="page-intro max-w-[680px]">
+<PaperLayout title="Pre-ship checklist" description="Every red flag from every lesson in one checklist to run before you launch." width="wide" seed={3}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Pre-ship checklist</h1>
+    <p class="pc-intro">
       Every red flag from every lesson, in one list. Go through your app (or ask your AI to), and tick each item once
       you've checked that your code doesn't have it. Each item links to the lesson that explains it.
     </p>
-    <p class="mt-4 max-w-[680px] text-sm">
-      No app yet? This list is for later. Start with
-      <a href="/lessons/your-first-app-with-ai" class="underline decoration-white/35 underline-offset-4 hover:decoration-white">your first app</a>,
+    <p class="pc-muted pc-narrow">
+      No app yet? This list is for later. Start with <a href="/lessons/your-first-app-with-ai">your first app</a>,
       then come back and check the items from the levels you have finished.
     </p>
-    <div class="mt-8 max-w-[680px]">
-      <div class="mb-2 flex items-center justify-between text-sm"><span>Checked</span><span data-count>0 / {total}</span></div>
-      <div class="h-1.5 overflow-hidden rounded-full bg-white/10"><div class="h-full w-0 rounded-full bg-accent transition-[width] duration-300" data-fill></div></div>
+    <div class="pc-sheet pc-tools-bar">
+      <div class="pc-progress">
+        <div class="pc-progress-row"><span>Checked</span><span data-count>0 / {total}</span></div>
+        <div class="pc-track"><div class="pc-fill" data-fill></div></div>
+      </div>
+      <div class="pc-btn-row">
+        <button type="button" class="pc-btn pc-btn-primary" data-copy-prompt data-levels={levelOfSlug}><span>Copy Level 1 as a prompt for your AI</span></button>
+        <button type="button" class="pc-btn" data-reset>Reset ticks</button>
+      </div>
+      <p class="pc-muted" style="margin:0">The prompt holds only the levels you have reached. Mark a lesson as completed to add its level.</p>
     </div>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <button type="button" class="btn btn-light" data-copy-prompt data-levels={levelOfSlug}><Icon name="copy" size={18} /> <span>Copy Level 1 as a prompt for your AI</span></button>
-      <button type="button" class="btn btn-ghost" data-reset>Reset ticks</button>
-    </div>
-    <p class="mt-3 max-w-[680px] text-sm">
-      The prompt holds only the levels you have reached. Mark a lesson as completed to add its level.
-    </p>
     <textarea hidden data-prompt-intro>{promptIntro}</textarea>
     {promptByLevel.map((p) => <textarea hidden data-prompt={p.n}>{p.text}</textarea>)}
   </header>
 
   {
     groups.map((g) => (
-      <section class="mt-16 border-t border-line pt-10">
-        <h2 class="text-[1.65rem] leading-tight font-medium tracking-[-0.02em]">Level {g.n}: {g.name}</h2>
+      <section class="pc-group">
+        <h2 class="pc-group-title"><span class="pc-label">Level {g.n}</span>{g.name}</h2>
         {g.lessons.map((l) => (
-          <div class="mt-8">
-            <h3 class="h3">
-              <a class="hover:underline" href={`/lessons/${l.slug}`}>
-                {l.order}. {l.title}
-              </a>
-            </h3>
-            <ul class="checks mt-3 grid gap-2">
+          <div class="pc-sheet pc-sub-sheet">
+            <h3><a href={`/lessons/${l.slug}`}>{l.order}. {l.title}</a></h3>
+            <ul class="pc-checks">
               {l.items.map((f, i) => (
                 <li>
-                  <label class="card flex cursor-pointer items-start gap-3 px-4 py-3 leading-relaxed hover:bg-white/6">
-                    <input type="checkbox" class="mt-1 size-4 flex-none accent-accent" data-check={`${f.slug}#${i}`} />
-                    <span set:html={inline(f.text)} />
+                  <label class="pc-check">
+                    <input type="checkbox" data-check={`${f.slug}#${i}`} />
+                    <span class="pc-inline" set:html={inline(f.text)} />
                   </label>
                 </li>
               ))}
@@ -85,20 +77,7 @@ const levelOfSlug = JSON.stringify(Object.fromEntries(lessons.map((l) => [l.id, 
       </section>
     ))
   }
-</Reading>
-
-<style>
-  .checks input:checked + span {
-    text-decoration: line-through;
-    text-decoration-color: #ec7cc0;
-  }
-  .checks :global(code) {
-    font-size: 0.88em;
-    background: rgb(255 255 255 / 0.09);
-    padding: 0.1em 0.35em;
-    border-radius: 6px;
-  }
-</style>
+</PaperLayout>
 
 <script>
   import { getCompleted } from '../lib/progress';

@@ -1,80 +1,66 @@
 ---
-// Lesson list in the home page's style (sky, glass pill, backdrops).
-import Reading from '../../layouts/SpaceReading.astro';
-import Icon from '../../components/Icon.astro';
-import Search from '../../components/Search.astro';
+// The lesson list:
+// progress from this browser, a filter box (also fed by ?q=), and every level with its lessons.
+import PaperLayout from '../../layouts/PaperLayout.astro';
+import PaperIcon from '../../components/papercraft/PaperIcon.astro';
 import { getSummaries, groupByLevel } from '../../lib/lessons';
 
 const lessons = await getSummaries();
 const levels = groupByLevel(lessons);
-// The home page's level colours (shades of the sky's green).
-const LEVEL_HEX = ['#ffd6ec', '#f5a8d6', '#ec7cc0', '#c47ad8', '#8f8ff0'];
+const levelIcons = ['foundations', 'builder', 'shipping', 'reliability', 'systems'] as const;
 ---
 
-<Reading title="All lessons" width="wide" scene="index">
-  <header data-dim >
-    <h1 class="text-[clamp(3rem,8vw,6rem)] leading-[0.95] font-medium tracking-[-0.045em]">{lessons.length} lessons.</h1>
-    <p class="page-intro max-w-[62ch]">
+<PaperLayout title="All lessons" width="wide" seed={2}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">{lessons.length} lessons.</h1>
+    <p class="pc-intro">
       {lessons.length} lessons in {levels.length} levels, easiest first. Most take 10 to 20 minutes. Start at the top,
-      <a href="/start" class="underline decoration-white/35 underline-offset-4 hover:decoration-white">take the placement test</a>, or jump to what you need.
+      <a href="/start">take the placement test</a>, or jump to what you need.
     </p>
 
-    <div class="mt-10">
-      <div class="mb-2 flex items-baseline justify-between text-sm">
-        <span class="font-medium">Your progress</span>
-        <span class="tabular-nums" data-overall>0 / {lessons.length}</span>
+    <div class="pc-sheet pc-tools-bar">
+      <div class="pc-progress">
+        <div class="pc-progress-row"><span>Your progress</span><span data-overall>0 / {lessons.length}</span></div>
+        <div class="pc-track"><div class="pc-fill" data-overall-fill></div></div>
       </div>
-      <div class="h-1 overflow-hidden rounded-full bg-white/10">
-        <div class="h-full w-0 rounded-full bg-accent transition-[width] duration-500" data-overall-fill></div>
-      </div>
-    </div>
-
-    <div class="mt-8">
-      <Search lessons={lessons} mode="filter" placeholder="Filter lessons: DNS, git, login, CORS…" />
+      <label class="pc-field">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <span class="pc-sr">Filter lessons</span>
+        <input type="search" placeholder="Filter lessons: DNS, git, login, CORS" autocomplete="off" spellcheck="false" data-filter />
+      </label>
     </div>
   </header>
 
-  <p class="mt-10" data-search-empty hidden>No lessons match that. Try a different word.</p>
+  <p class="pc-empty" data-search-empty hidden>No lessons match that. Try a different word.</p>
 
   {
-    levels.map((level) => (
-      <section data-dim class="mt-20 scroll-mt-28" id={`level-${level.n}`} data-level-section>
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-          <div>
-            <h2 class="flex items-center gap-3 text-[1.65rem] leading-tight font-medium tracking-[-0.02em]">
-              <span class="size-3 flex-none rounded-full" style={`background:${LEVEL_HEX[level.n - 1]};box-shadow:0 0 16px ${LEVEL_HEX[level.n - 1]}`} />
-              Level {level.n}: {level.name}
-            </h2>
-            <p class="mt-2 max-w-[60ch]">{level.blurb}</p>
+    levels.map((level, i) => (
+      <section class="pc-sheet pc-level" id={`level-${level.n}`} data-level-section>
+        <div class="pc-level-head">
+          <PaperIcon name={levelIcons[i]} />
+          <div class="pc-level-text">
+            <p class="pc-label">Level {level.n}</p>
+            <h2>{level.name}</h2>
+            <p class="pc-muted">{level.blurb}</p>
           </div>
-          <span
-            class="flex-none self-start rounded-full border border-line px-3 py-1 text-sm tabular-nums"
-            data-level-count={JSON.stringify(level.lessons.map((l) => l.slug))}
-          >
-            {level.lessons.length} lessons
-          </span>
+          <span class="pc-count" data-level-count={JSON.stringify(level.lessons.map((l) => l.slug))}>{level.lessons.length} lessons</span>
         </div>
         {level.lessons.length === 0 ? (
-          <p class="mt-6">Lessons for this level are being written.</p>
+          <p class="pc-muted">Lessons for this level are being written.</p>
         ) : (
-          <ul class="mt-6 border-t border-line">
+          <ul class="pc-rows">
             {level.lessons.map((l) => (
-              <li class="border-b border-line" data-search={`${l.title} ${l.concepts.join(' ')} ${l.levelName}`}>
-                <a class="group flex items-center gap-4 px-1 py-4" href={`/lessons/${l.slug}`} data-row={l.slug}>
-                  <span class="grid size-8 flex-none place-items-center rounded-full border border-line text-sm font-semibold tabular-nums group-[.is-done]:border-accent group-[.is-done]:bg-accent group-[.is-done]:text-[#0b0b0b]">
-                    <span class="group-[.is-done]:hidden">{l.order}</span>
-                    <span class="hidden group-[.is-done]:block">
-                      <Icon name="check" size={16} />
-                    </span>
+              <li data-search={`${l.title} ${l.concepts.join(' ')} ${l.levelName}`}>
+                <a class="pc-row" href={`/lessons/${l.slug}`} data-row={l.slug}>
+                  <span class="pc-disc" aria-hidden="true">
+                    <span class="pc-disc-n">{l.order}</span>
+                    <svg class="pc-disc-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-[1.08rem] font-medium underline-offset-4 group-hover:underline" data-row-title>
-                      {l.title}
-                    </span>
-                    <span class="mt-0.5 block truncate text-sm">{l.concepts.slice(0, 3).join(' · ')}{l.concepts.length > 3 ? ' · …' : ''}</span>
+                  <span class="pc-row-text">
+                    <span class="pc-row-title" data-row-title>{l.title}</span>
+                    <span class="pc-row-sub">{l.concepts.slice(0, 3).join(' · ')}{l.concepts.length > 3 ? ' · and more' : ''}</span>
                   </span>
-                  <span class="hidden flex-none text-sm sm:block">{l.minutes} min</span>
-                  <Icon name="chevron-right" size={18} />
+                  <span class="pc-row-min">{l.minutes} min</span>
                 </a>
               </li>
             ))}
@@ -83,10 +69,12 @@ const LEVEL_HEX = ['#ffd6ec', '#f5a8d6', '#ec7cc0', '#c47ad8', '#8f8ff0'];
       </section>
     ))
   }
-</Reading>
+</PaperLayout>
 
 <script>
   import { getCompleted } from '../../lib/progress';
+
+  // Progress, saved only in this browser.
   const done = new Set(getCompleted());
   const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
   let count = 0;
@@ -104,4 +92,32 @@ const LEVEL_HEX = ['#ffd6ec', '#f5a8d6', '#ec7cc0', '#c47ad8', '#8f8ff0'];
     const n = slugs.filter((s) => done.has(s)).length;
     if (n) el.textContent = `${n} / ${slugs.length} done`;
   });
+
+  // Filter: hide rows that do not match every word (same rules as the site's Search component).
+  const norm = (s: string) => s.toLowerCase().normalize('NFKD');
+  const input = document.querySelector<HTMLInputElement>('[data-filter]')!;
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) input.value = q;
+  const apply = () => {
+    const words = norm(input.value).split(/\s+/).filter(Boolean);
+    let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-search]').forEach((row) => {
+      const hit = words.every((w) => norm(row.dataset.search || '').includes(w));
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    document.querySelectorAll<HTMLElement>('[data-level-section]').forEach((sec) => {
+      sec.hidden = !sec.querySelector('[data-search]:not([hidden])');
+    });
+    document.querySelector<HTMLElement>('[data-search-empty]')!.hidden = shown > 0;
+  };
+  input.addEventListener('input', apply);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+  apply();
 </script>

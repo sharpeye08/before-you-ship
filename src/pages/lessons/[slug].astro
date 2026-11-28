@@ -1,10 +1,9 @@
 ---
-// Lesson reading page, modelled on a Hashnode article (see READING-PAGE-PLAN.md).
-// Uses the SpaceReading layout (home page sky, floating pill that hides on scroll, one centred column, footer). This page adds a
-// table of contents that stays collapsed until you point at it. Nothing else.
+// One lesson page
+// (contents with the current section marked, quiz, Mark as completed, previous and next), on one paper sheet.
 import { render } from 'astro:content';
-import Reading from '../../layouts/SpaceReading.astro';
-import Quiz from '../../components/Quiz.astro';
+import PaperLayout from '../../layouts/PaperLayout.astro';
+import PaperQuiz from '../../components/papercraft/PaperQuiz.astro';
 import { getLessons, summarize } from '../../lib/lessons';
 import { SITE } from '../../config';
 
@@ -16,197 +15,176 @@ export async function getStaticPaths() {
       lesson,
       prev: lessons[i - 1] ? summarize(lessons[i - 1]) : null,
       next: lessons[i + 1] ? summarize(lessons[i + 1]) : null,
-      total: lessons.length,
-      // Position inside the level ("Lesson 2 of 16 in Foundations") feels more doable than "2 of 68".
       inLevel: lessons.filter((l) => l.data.level === lesson.data.level).findIndex((l) => l.id === lesson.id) + 1,
       levelTotal: lessons.filter((l) => l.data.level === lesson.data.level).length,
     },
   }));
 }
 
-const { lesson, prev, next, total, inLevel, levelTotal } = Astro.props;
+const { lesson, prev, next, inLevel, levelTotal } = Astro.props;
 const { Content, headings } = await render(lesson);
 const info = summarize(lesson);
 const toc = [
   ...headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.text !== 'References').map((h) => ({ id: h.slug, text: h.text, depth: h.depth })),
   { id: 'quiz-title', text: 'Check yourself', depth: 2 },
 ];
-// Collapsed contents: a short line per heading, its length following the title's length.
-const lineWidth = (text: string) => Math.round(Math.min(40, Math.max(12, text.length * 0.9)));
 const firstPara = (lesson.body ?? '').split('\n').find((l) => l.trim() && !/^[#>|`<-]/.test(l.trim()));
 const description = firstPara ? firstPara.replace(/[*_`]/g, '').slice(0, 155) : SITE.description;
 ---
 
-<Reading title={info.title} description={description} reportTitle={info.title} scene="lesson">
-      <!-- Contents, wide screens: collapsed lines; the full list appears on hover or keyboard focus. -->
-      <aside slot="rail" class="absolute top-0 right-0 hidden h-full w-52 xl:block" aria-label="Contents">
-        <div class="group/toc sticky top-28 mt-32">
-          <div class="grid">
-            <div class="max-h-[calc(100vh-8rem)] overflow-y-auto opacity-0 transition-opacity duration-200 [grid-area:1/1] group-focus-within/toc:opacity-100 group-hover/toc:opacity-100">
-              <p class="mb-3 text-sm font-semibold">On this page</p>
-              <nav aria-label="On this page">
-                {
-                  toc.map((h) => (
-                    <a href={`#${h.id}`} data-toc-link={h.id} class={`toc-link block py-1 text-sm leading-snug hover:underline ${h.depth === 3 ? 'pl-3' : ''}`}>
-                      {h.text}
-                    </a>
-                  ))
-                }
-              </nav>
-            </div>
-            <div aria-hidden="true" class="pointer-events-none flex flex-col gap-px self-start pl-3 transition-opacity duration-200 [grid-area:1/1] group-focus-within/toc:opacity-0 group-hover/toc:opacity-0">
-              {
-                toc.map((h) => (
-                  <div class="toc-mini-row flex h-3 items-center" data-toc-mini={h.id} style={`padding-left:${h.depth === 3 ? 8 : 0}px`}>
-                    <div class="toc-mini-line" style={`width:${lineWidth(h.text)}px`} />
-                  </div>
-                ))
-              }
-            </div>
-          </div>
-        </div>
-      </aside>
+<PaperLayout title={info.title} description={description} reportTitle={info.title} seed={info.order}>
+  <article class="pc-sheet pc-read-sheet">
+    <p class="pc-label">Level {info.level} · {info.levelName}</p>
+    <p class="pc-meta">Lesson {inLevel} of {levelTotal} in this level · {info.minutes} min read</p>
+    <h1 class="pc-page-title pc-lesson-title">{info.title}</h1>
+    {
+      info.concepts.length > 0 && (
+        <ul class="pc-chips" aria-label="Concepts in this lesson">
+          {info.concepts.map((c) => (
+            <li>
+              <a href={`/lessons?q=${encodeURIComponent(c)}`} class="pc-chip" title={`Lessons about ${c}`}>{c}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <hr class="pc-rule" />
+    <div class="pc-prose" data-prose>
+      <Content />
+    </div>
+  </article>
 
-        <div data-dim>
-        <p class="text-sm">Level {info.level} · {info.levelName} · Lesson {inLevel} of {levelTotal} in this level</p>
-        <h1 class="mt-4 text-[clamp(2rem,4.4vw,2.75rem)] leading-[1.15] font-medium tracking-[-0.03em] text-balance">{info.title}</h1>
-        <p class="mt-4 text-sm">{info.minutes} min read</p>
-        {
-          info.concepts.length > 0 && (
-            <ul class="mt-5 flex flex-wrap gap-2" aria-label="Concepts in this lesson">
-              {info.concepts.map((c) => (
-                <li>
-                  <a href={`/lessons?q=${encodeURIComponent(c)}`} class="block rounded-full border border-line px-3 py-1 text-sm hover:border-white/40 hover:bg-white/8" title={`Lessons about ${c}`}>{c}</a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        <hr class="my-10 border-line" />
+  <PaperQuiz questions={lesson.data.quiz} />
 
-        <article class="prose-read" data-prose>
-          <Content />
-        </article>
+  <div class="pc-sheet pc-complete">
+    <button type="button" class="pc-btn pc-btn-primary" data-complete data-slug={info.slug} aria-pressed="false">
+      <span class="pc-tick" aria-hidden="true"></span><span data-complete-label>Mark as completed</span>
+    </button>
+    <p class="pc-muted">Saved in this browser. Completed lessons add their quiz questions to <a href="/review">Review mode</a>.</p>
+  </div>
 
-        <Quiz questions={lesson.data.quiz} />
+  <nav aria-label="Other lessons" class="pc-prevnext">
+    {
+      prev ? (
+        <a href={`/lessons/${prev.slug}`} class="pc-card pc-tool">
+          <span class="pc-label">Previous lesson</span>
+          <span class="pc-prevnext-title">{prev.title}</span>
+        </a>
+      ) : (
+        <span />
+      )
+    }
+    {
+      next && (
+        <a href={`/lessons/${next.slug}`} class="pc-card pc-tool pc-next">
+          <span class="pc-label">Next lesson</span>
+          <span class="pc-prevnext-title">{next.title}</span>
+        </a>
+      )
+    }
+  </nav>
 
-        <div class="mt-12 border-t border-line pt-8">
-          <button type="button" class="btn btn-light" data-complete data-slug={info.slug}><span data-complete-label>Mark as completed</span></button>
-          <p class="mt-3 text-sm">Saved in this browser. Completed lessons add their quiz questions to <a href="/review" class="underline decoration-white/30 underline-offset-4 hover:decoration-white">Review mode</a>.</p>
-        </div>
-        <nav aria-label="Other lessons" class="mt-10 grid gap-4 sm:grid-cols-2">
-          {
-            prev ? (
-              <a href={`/lessons/${prev.slug}`} class="rounded-2xl border border-line p-4 hover:border-white/40">
-                <span class="block text-sm">Previous lesson</span>
-                <span class="mt-1 block font-medium">{prev.title}</span>
-              </a>
-            ) : (
-              <span />
-            )
-          }
-          {
-            next && (
-              <a href={`/lessons/${next.slug}`} class="rounded-2xl border border-line p-4 text-right hover:border-white/40">
-                <span class="block text-sm">Next lesson</span>
-                <span class="mt-1 block font-medium">{next.title}</span>
-              </a>
-            )
-          }
-        </nav>
+  <!-- Contents, wide screens: a paper card beside the sheet that stays in view. -->
+  <aside slot="rail" class="pc-rail" aria-label="Contents">
+    <div class="pc-card pc-toc">
+      <p class="pc-label">On this page</p>
+      <nav aria-label="On this page">
+        {toc.map((h) => <a href={`#${h.id}`} data-toc-link={h.id} class:list={['pc-toc-link', h.depth === 3 && 'pc-toc-sub']}>{h.text}</a>)}
+      </nav>
+    </div>
+  </aside>
 
-        </div>
-    <!-- Contents, small screens: a floating button that opens the list. -->
-    <Fragment slot="overlay">
-    <button type="button" data-toc-open class="glass fixed right-4 bottom-4 z-40 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium xl:hidden" aria-haspopup="dialog">
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13" /></svg>
+  <!-- Contents, small screens: a paper button that opens the list. -->
+  <Fragment slot="overlay">
+    <button type="button" data-toc-open class="pc-btn pc-toc-open" aria-haspopup="dialog">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h13" /></svg>
       Contents
     </button>
-    <dialog data-toc-sheet class="m-0 mt-auto max-h-[70vh] w-full max-w-none rounded-t-3xl border border-line bg-[#0e0f11] p-0 text-white backdrop:bg-black/60 sm:mx-auto sm:max-w-lg">
-      <div class="flex items-center justify-between border-b border-line px-6 py-4">
-        <p class="font-semibold">On this page</p>
-        <button type="button" data-toc-close class="rounded-full px-3 py-1 text-sm hover:bg-white/8">Close</button>
+    <dialog data-toc-sheet class="pc-sheet pc-toc-sheet">
+      <div class="pc-toc-sheet-head">
+        <p style="font-weight:750">On this page</p>
+        <button type="button" data-toc-close class="pc-btn pc-btn-sm">Close</button>
       </div>
-      <nav aria-label="On this page" class="max-h-[56vh] overflow-y-auto px-6 py-3">
-        {
-          toc.map((h) => (
-            <a href={`#${h.id}`} data-toc-link={h.id} data-toc-sheet-link class={`toc-link block py-2 ${h.depth === 3 ? 'pl-4 text-[0.95rem]' : ''}`}>
-              {h.text}
-            </a>
-          ))
-        }
+      <nav aria-label="On this page" class="pc-toc-sheet-list">
+        {toc.map((h) => <a href={`#${h.id}`} data-toc-link={h.id} data-toc-sheet-link class:list={['pc-toc-link', h.depth === 3 && 'pc-toc-sub']}>{h.text}</a>)}
       </nav>
     </dialog>
-    </Fragment>
-    <script>
-      import { isCompleted, setCompleted } from '../../lib/progress';
+  </Fragment>
+</PaperLayout>
 
-      // Keep the current section marked while reading (the layout handles the app bar).
-      let ticking = false;
-      addEventListener(
-        'scroll',
-        () => {
-          if (ticking) return;
-          ticking = true;
-          requestAnimationFrame(() => {
-            ticking = false;
-            markCurrent();
-          });
-        },
-        { passive: true },
-      );
+<script>
+  import { isCompleted, setCompleted } from '../../lib/progress';
 
-      // Current section: the last heading above 30% of the screen. Positions are measured once, not per frame.
-      const ids = [...new Set([...document.querySelectorAll<HTMLElement>('[data-toc-link]')].map((a) => a.dataset.tocLink!))];
-      let tops: number[] = [];
-      const measure = () => {
-        tops = ids.map((id) => {
-          const el = document.getElementById(id);
-          return el ? el.getBoundingClientRect().top + scrollY : Infinity;
-        });
-      };
-      let current = '';
-      const markCurrent = () => {
-        const line = scrollY + innerHeight * 0.3;
-        let id = '';
-        tops.forEach((t, i) => {
-          if (t <= line) id = ids[i];
-        });
-        if (id === current) return;
-        current = id;
-        document.querySelectorAll('[data-toc-link]').forEach((a) => a.classList.toggle('is-current', (a as HTMLElement).dataset.tocLink === id));
-        document.querySelectorAll('[data-toc-mini]').forEach((r) => r.classList.toggle('is-current', (r as HTMLElement).dataset.tocMini === id));
-      };
-      measure();
-      markCurrent();
-      new ResizeObserver(() => {
-        measure();
+  // Keep the current section marked while reading.
+  let ticking = false;
+  addEventListener(
+    'scroll',
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
         markCurrent();
-      }).observe(document.body);
-
-      // Small screens: the contents sheet.
-      const sheet = document.querySelector<HTMLDialogElement>('[data-toc-sheet]')!;
-      document.querySelector('[data-toc-open]')!.addEventListener('click', () => sheet.showModal());
-      document.querySelector('[data-toc-close]')!.addEventListener('click', () => sheet.close());
-      sheet.addEventListener('click', (e) => {
-        if (e.target === sheet) sheet.close();
       });
-      document.querySelectorAll('[data-toc-sheet-link]').forEach((a) => a.addEventListener('click', () => sheet.close()));
+    },
+    { passive: true },
+  );
 
-      // Mark as completed (saved only in this browser).
-      const button = document.querySelector<HTMLButtonElement>('[data-complete]')!;
-      const label = button.querySelector<HTMLElement>('[data-complete-label]')!;
-      const slug = button.dataset.slug!;
-      const paint = () => {
-        const done = isCompleted(slug);
-        label.textContent = done ? 'Completed' : 'Mark as completed';
-        button.classList.toggle('btn-light', !done);
-        button.classList.toggle('btn-ghost', done);
-      };
-      paint();
-      button.addEventListener('click', () => {
-        setCompleted(slug, !isCompleted(slug));
-        paint();
-      });
-    </script>
-</Reading>
+  // Current section: the last heading above 30% of the screen. Positions are measured once, not per frame.
+  const ids = [...new Set([...document.querySelectorAll<HTMLElement>('[data-toc-link]')].map((a) => a.dataset.tocLink!))];
+  let tops: number[] = [];
+  const measure = () => {
+    tops = ids.map((id) => {
+      const el = document.getElementById(id);
+      return el ? el.getBoundingClientRect().top + scrollY : Infinity;
+    });
+  };
+  let current = '';
+  const markCurrent = () => {
+    const line = scrollY + innerHeight * 0.3;
+    let id = '';
+    tops.forEach((t, i) => {
+      if (t <= line) id = ids[i];
+    });
+    if (id === current) return;
+    current = id;
+    document.querySelectorAll('[data-toc-link]').forEach((a) => {
+      const on = (a as HTMLElement).dataset.tocLink === id;
+      a.classList.toggle('is-current', on);
+      if (on) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  measure();
+  markCurrent();
+  new ResizeObserver(() => {
+    measure();
+    markCurrent();
+  }).observe(document.body);
+
+  // Small screens: the contents sheet.
+  const sheet = document.querySelector<HTMLDialogElement>('[data-toc-sheet]')!;
+  document.querySelector('[data-toc-open]')!.addEventListener('click', () => sheet.showModal());
+  document.querySelector('[data-toc-close]')!.addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet) sheet.close();
+  });
+  document.querySelectorAll('[data-toc-sheet-link]').forEach((a) => a.addEventListener('click', () => sheet.close()));
+
+  // Mark as completed (saved only in this browser).
+  const button = document.querySelector<HTMLButtonElement>('[data-complete]')!;
+  const label = button.querySelector<HTMLElement>('[data-complete-label]')!;
+  const slug = button.dataset.slug!;
+  const paint = () => {
+    const done = isCompleted(slug);
+    label.textContent = done ? 'Completed' : 'Mark as completed';
+    button.setAttribute('aria-pressed', String(done));
+    button.classList.toggle('pc-btn-primary', !done);
+    button.classList.toggle('is-done', done);
+  };
+  paint();
+  button.addEventListener('click', () => {
+    setCompleted(slug, !isCompleted(slug));
+    paint();
+  });
+</script>

@@ -1,7 +1,7 @@
 ---
 // "Where should I start?" placement test: 3 questions per level, taken from the lessons'
 // own quizzes, plus an "I'm not sure" option so guessing doesn't skew the result.
-import Reading from '../layouts/Reading.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 import { getLessons } from '../lib/lessons';
 import { inline } from '../lib/extract';
 import { LEVELS } from '../config';
@@ -41,34 +41,35 @@ const firstOfLevel = Object.fromEntries(
 );
 ---
 
-<Reading title="Where should I start?" description="Answer 15 quick questions and get a recommended starting lesson.">
-  <h1 class="page-title">Where should I start?</h1>
-  <p class="page-intro">
-    15 questions, 3 from each level. Pick "I'm not sure" instead of guessing; it gives a better answer. Takes about 5
-    minutes, and nothing is saved or sent anywhere.
-  </p>
-  <div class="card mt-8 flex flex-wrap items-center justify-between gap-4 p-5">
-    <p class="max-w-[40ch]"><strong class="font-semibold">New to all of this?</strong> Skip the quiz. Lesson 1 starts from zero.</p>
-    {lessons[0] && <a href={`/lessons/${lessons[0].id}`} class="btn btn-light">Start with lesson 1</a>}
+<PaperLayout title="Where should I start?" description="Answer 15 quick questions and get a recommended starting lesson." seed={7}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Where should I start?</h1>
+    <p class="pc-intro">
+      15 questions, 3 from each level. Pick "I'm not sure" instead of guessing; it gives a better answer. Takes about 5
+      minutes, and nothing is saved or sent anywhere.
+    </p>
+  </header>
+  <div class="pc-sheet pc-callout-card">
+    <p><strong>New to all of this?</strong> Skip the quiz. Lesson 1 starts from zero.</p>
+    {lessons[0] && <a href={`/lessons/${lessons[0].id}`} class="pc-btn pc-btn-primary">Start with lesson 1</a>}
   </div>
-  <p class="mt-6 text-sm">The questions get harder as you go. Most beginners answer "I'm not sure" to many of them, and that is fine.</p>
-  <hr class="my-10 border-line" />
+  <p class="pc-muted">The questions get harder as you go. Most beginners answer "I'm not sure" to many of them, and that is fine.</p>
 
-  <form class="placement" data-placement data-first={JSON.stringify(firstOfLevel)}>
-    <ol class="p-list mb-12 grid list-none gap-12 p-0">
+  <form class="pc-placement" data-placement data-first={JSON.stringify(firstOfLevel)}>
+    <ol class="pc-p-list">
       {
         questions.map((item, qi) => (
-          <li class="p-q" data-level={item.level}>
-            <p class="p-question mb-4 font-medium leading-normal" set:html={inline(item.q.question)} />
-            <div class="p-options grid gap-2">
+          <li class="pc-sheet p-q" data-level={item.level}>
+            <p class="pc-p-question pc-inline" set:html={inline(item.q.question)} />
+            <div class="p-options pc-p-options">
               {item.q.options.map((o) => (
-                <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-3 leading-normal hover:bg-white/4 has-[:checked]:border-white/60 has-[:checked]:bg-white/8">
-                  <input type="radio" name={`q${qi}`} value={o.correct ? 'right' : 'wrong'} required class="mt-1 flex-none accent-white" />
-                  <span set:html={inline(o.text)} />
+                <label class="pc-radio">
+                  <input type="radio" name={`q${qi}`} value={o.correct ? 'right' : 'wrong'} required />
+                  <span class="pc-inline" set:html={inline(o.text)} />
                 </label>
               ))}
-              <label class="unsure flex italic cursor-pointer items-start gap-3 rounded-xl border border-line px-4 py-3 leading-normal hover:bg-white/4 has-[:checked]:border-white/60 has-[:checked]:bg-white/8">
-                <input type="radio" name={`q${qi}`} value="unsure" class="mt-1 flex-none accent-white" />
+              <label class="pc-radio unsure">
+                <input type="radio" name={`q${qi}`} value="unsure" />
                 <span>I'm not sure</span>
               </label>
             </div>
@@ -76,30 +77,11 @@ const firstOfLevel = Object.fromEntries(
         ))
       }
     </ol>
-    <button type="submit" class="btn btn-light">See my starting point</button>
+    <button type="submit" class="pc-btn pc-btn-primary">See my starting point</button>
   </form>
 
-  <section class="result card mt-12 scroll-mt-24 p-8" data-result hidden aria-live="polite"></section>
-</Reading>
-
-<style>
-  .p-list {
-    counter-reset: q;
-  }
-  .p-q {
-    counter-increment: q;
-  }
-  .p-question::before {
-    content: counter(q) '. ';
-  }
-  :global(.placement code),
-  :global(.result code) {
-    font-size: 0.88em;
-    background: rgb(255 255 255 / 0.09);
-    padding: 0.1em 0.35em;
-    border-radius: 5px;
-  }
-</style>
+  <section class="pc-sheet pc-result" data-result hidden aria-live="polite"></section>
+</PaperLayout>
 
 <script>
   import { LEVELS } from '../config';
@@ -139,26 +121,27 @@ const firstOfLevel = Object.fromEntries(
     const bars = LEVELS.map((lv) => {
       const s = score[lv.n] ?? { right: 0, total: 0 };
       const pct = s.total ? (s.right / s.total) * 100 : 0;
-      return `<div><div class="mb-2 flex justify-between text-sm"><span>Level ${lv.n} · ${esc(lv.name)}</span><span>${s.right} / ${s.total}</span></div>
-        <div class="h-1 overflow-hidden rounded-full bg-white/14"><div class="h-full bg-accent" style="width:${pct}%"></div></div></div>`;
+      return `<div class="pc-progress"><div class="pc-progress-row"><span>Level ${lv.n} · ${esc(lv.name)}</span><span>${s.right} / ${s.total}</span></div>
+        <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div></div></div>`;
     }).join('');
 
     const headline = startLevel
       ? `Start at Level ${startLevel}: ${esc(levelName(startLevel))}`
       : 'You know a lot already. Try Level 5';
     const advice = startLevel && startLevel > 1
-      ? `You can probably skim Levels 1–${startLevel - 1}. Use each lesson's quiz to check yourself, and read the lessons where you get questions wrong.`
+      ? `You can probably skim Levels 1 to ${startLevel - 1}. Use each lesson's quiz to check yourself, and read the lessons where you get questions wrong.`
       : startLevel === 1
         ? 'Begin at the start. Each lesson builds on the one before it.'
         : 'You got at least 2 of 3 right on every level. The last level covers how bigger systems stay reliable.';
 
     result.innerHTML = `
-      <h2 class="text-[1.65rem] font-medium tracking-[-0.02em] leading-tight">${headline}</h2>
-      <p class="mt-3">${advice}</p>
-      <div class="my-8 grid gap-4">${bars}</div>
-      <div class="flex flex-wrap gap-3">
-        ${lesson ? `<a class="btn btn-light h-auto min-h-[46px] py-2.5 text-left" href="/lessons/${lesson.slug}">Start with lesson ${lesson.order}: ${esc(lesson.title)}</a>` : ''}
-        <a class="btn btn-ghost" href="/lessons">See all lessons</a>
+      <p class="pc-label">Your starting point</p>
+      <h2 class="pc-result-title">${headline}</h2>
+      <p>${advice}</p>
+      <div class="pc-bars">${bars}</div>
+      <div class="pc-btn-row">
+        ${lesson ? `<a class="pc-btn pc-btn-primary" href="/lessons/${lesson.slug}">Start with lesson ${lesson.order}: ${esc(lesson.title)}</a>` : ''}
+        <a class="pc-btn" href="/lessons">See all lessons</a>
       </div>`;
     result.hidden = false;
     result.scrollIntoView({ behavior: 'smooth', block: 'start' });

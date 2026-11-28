@@ -1,4 +1,4 @@
-// Client code for the papercraft preview: paper fibre tiles, scroll parallax and wind.
+// Client code for the papercraft style: paper fibre tiles, scroll parallax and wind.
 // The loop runs only while the hero is on screen, and not at all when the reader asks for less motion.
 import { paperSheet, windSway } from './paperkit.js';
 

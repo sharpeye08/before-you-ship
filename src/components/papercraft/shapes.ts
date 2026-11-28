@@ -1,4 +1,4 @@
-// Outline helpers for the papercraft preview. They run at build time and return SVG path strings
+// Outline helpers for the papercraft style. They run at build time and return SVG path strings
 // or CSS clip-path polygons. Every random choice is seeded, so the page looks the same on every load.
 import { rng } from './paperkit.js';
 

@@ -1,113 +1,25 @@
 ---
-// Review mode: spaced repetition over quiz questions from lessons you've completed.
-// Each question sits in a "box" 1–5. Right answers move it up a box and push it further
-// into the future; wrong answers send it back to box 1. Stored only in this browser.
-import Reading from '../layouts/Reading.astro';
+// Review mode: spaced repetition over quiz
+// questions from completed lessons, stored only in this browser. Questions load from /review-data.json.
+import PaperLayout from '../layouts/PaperLayout.astro';
 ---
 
-<Reading title="Review mode" description="A short daily review of quiz questions from lessons you've completed, spaced out so you remember them.">
-  <header>
-    <h1 class="page-title">Review mode</h1>
-    <p class="page-intro">
+<PaperLayout title="Review mode" description="A short daily review of quiz questions from lessons you've completed, spaced out so you remember them." seed={6}>
+  <header class="pc-page-head">
+    <h1 class="pc-page-title">Review mode</h1>
+    <p class="pc-intro">
       A few questions a day from lessons you've completed. Questions you get right come back later and later. Questions
       you miss come back sooner. It takes about five minutes.
     </p>
-    <p class="mt-4 text-sm" data-stats>Loading…</p>
+    <p class="pc-muted" data-stats>Loading…</p>
   </header>
 
-  <section class="review card mt-10 p-6 sm:p-8" data-review aria-live="polite">
+  <section class="pc-sheet pc-review" data-review aria-live="polite">
     <p>Loading questions…</p>
   </section>
 
-  <noscript><p class="mt-6 text-center">Review mode needs JavaScript.</p></noscript>
-</Reading>
-
-<style>
-  .review :global(.r-meta) {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 16px;
-    margin-bottom: 18px;
-    font-size: 0.875rem;
-  }
-  .review :global(.r-meta a) {
-    text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.35);
-    text-underline-offset: 3px;
-  }
-  .review :global(.r-meta a:hover) {
-    text-decoration-color: #ffffff;
-  }
-  .review :global(.r-q) {
-    margin: 0 0 20px;
-    font-size: 1.25rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.45;
-  }
-  .review :global(.r-options) {
-    display: grid;
-    gap: 10px;
-  }
-  .review :global(.r-option) {
-    padding: 14px 16px;
-    border: 1px solid rgb(255 255 255 / 0.14);
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.03);
-    color: #ffffff;
-    font: inherit;
-    line-height: 1.5;
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
-  }
-  .review :global(.r-option:hover:not(:disabled)) {
-    border-color: rgb(255 255 255 / 0.4);
-    background: rgb(255 255 255 / 0.08);
-  }
-  .review :global(.r-option:disabled) {
-    cursor: default;
-  }
-  .review :global(.r-option.ok) {
-    border-color: rgb(236 124 192 / 0.6);
-    background: rgb(236 124 192 / 0.15);
-  }
-  .review :global(.r-option.bad) {
-    border-color: rgb(242 121 123 / 0.6);
-    background: rgb(242 121 123 / 0.15);
-  }
-  .review :global(.r-explain) {
-    margin: 20px 0 0;
-    padding: 16px 18px;
-    border-left: 3px solid #ffffff;
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.04);
-    line-height: 1.7;
-  }
-  .review :global(.r-done) {
-    font-size: 1.65rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-  }
-  .review :global(.r-note) {
-    margin-top: 10px;
-    line-height: 1.7;
-  }
-  .review :global(.r-actions) {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
-  }
-  .review :global(code) {
-    padding: 0.12em 0.38em;
-    border-radius: 6px;
-    background: rgb(255 255 255 / 0.09);
-    font-size: 0.88em;
-  }
-</style>
+  <noscript><p class="pc-empty">Review mode needs JavaScript.</p></noscript>
+</PaperLayout>
 
 <script>
   import { getCompleted } from '../lib/progress';
@@ -215,7 +127,7 @@ import Reading from '../layouts/Reading.astro';
       actions.className = 'r-actions';
       const next = document.createElement('button');
       next.type = 'button';
-      next.className = 'btn btn-light';
+      next.className = 'pc-btn pc-btn-primary';
       next.textContent = i + 1 < session.length ? 'Next question' : 'Finish';
       next.addEventListener('click', () => {
         i++;
@@ -242,8 +154,8 @@ import Reading from '../layouts/Reading.astro';
       <h2 class="r-done">${nothingDue ? 'Nothing to review right now' : `Done: ${right} of ${total} correct`}</h2>
       <p class="r-note">${when ? `Your next questions are due on ${when}.` : 'Complete more lessons to add questions.'}</p>
       <div class="r-actions">
-        <a class="btn btn-light" href="/lessons">Continue the lessons</a>
-        ${pool.length ? '<button type="button" class="btn btn-ghost" data-extra>Practice 10 more anyway</button>' : ''}
+        <a class="pc-btn pc-btn-primary" href="/lessons">Continue the lessons</a>
+        ${pool.length ? '<button type="button" class="pc-btn" data-extra>Practice 10 more anyway</button>' : ''}
       </div>`;
     root.querySelector('[data-extra]')?.addEventListener('click', () => {
       // Extra practice: questions that aren't due yet, weakest first. Still updates their boxes.
@@ -263,8 +175,8 @@ import Reading from '../layouts/Reading.astro';
       <h2 class="r-done">No questions yet</h2>
       <p class="r-note">Review mode uses questions from lessons you've marked as completed. Finish a lesson, then come back.</p>
       <div class="r-actions">
-        <a class="btn btn-light" href="/lessons/what-happens-when-you-open-a-website">Start lesson 1</a>
-        <button type="button" class="btn btn-ghost" data-all>Try it with every lesson</button>
+        <a class="pc-btn pc-btn-primary" href="/lessons/what-happens-when-you-open-a-website">Start lesson 1</a>
+        <button type="button" class="pc-btn" data-all>Try it with every lesson</button>
       </div>`;
     root.querySelector('[data-all]')!.addEventListener('click', () => start(all));
   }
