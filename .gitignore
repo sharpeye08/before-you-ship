@@ -23,3 +23,7 @@ Thumbs.db
 
 # Extra checkouts of other branches
 .worktrees/
+
+# Launch videos made with /brag (large, local only)
+brag-output/
+brag-output-*/
