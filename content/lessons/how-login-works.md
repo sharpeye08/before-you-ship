@@ -4,7 +4,7 @@ slug: how-login-works
 order: 22
 level: 2
 levelName: Builder
-concepts: [Password hashing, Salts, Sessions, Cookies, Cookie flags, Tokens, JWT]
+concepts: [Login, Password hashing, Salts, Sessions, Cookies, Cookie flags, Tokens, JWT]
 readTime: 15 min
 quiz:
   - question: "Your app's database leaks. Your users' passwords were stored as plain text. Why is this a problem, even for users who never log in to your app again?"
