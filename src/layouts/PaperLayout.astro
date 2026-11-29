@@ -29,6 +29,8 @@ interface Props {
 const { title, description = SITE.description, width = 'read', reportTitle, home = false, seed = 1 } = Astro.props;
 const pageTitle = home ? title : `${title} · ${SITE.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// The picture chat apps and social sites show when someone shares a link (1200 x 630, from the home hero).
+const shareImage = new URL('/og-image.jpg', Astro.site);
 // The house strip matches the width of the content under it (see paper-pages.css).
 const hasRail = Astro.slots.has('rail');
 // Vercel Web Analytics (cookieless). Its script only exists on Vercel, so other builds leave it out.
@@ -47,8 +49,17 @@ const footClip = tornClip({ top: true, bottom: false, depth: 10, steps: 64, seed
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Before you ship: paper houses on hills, and a paper cargo ship that carries app windows across a harbour." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {
       onVercel && (
